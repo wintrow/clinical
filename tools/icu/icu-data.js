@@ -1,0 +1,257 @@
+window.ICU_DATA = {
+  meta: {
+    title: "加護常用設定",
+    note: "ARDSnet 整理自 NIH NHLBI ARDS Network protocol card；ECMO／藥物為加護常用參考範圍，院內 protocol 為準。",
+    ardsPdf:
+      "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
+  },
+
+  views: [
+    { id: "vent", label: "呼吸器" },
+    { id: "ecmo", label: "ECMO" },
+    { id: "drugs", label: "藥物" },
+  ],
+
+  vent: {
+    goals: [
+      { label: "氧合", value: "PaO₂ 55–80 或 SpO₂ 88–95%" },
+      { label: "PEEP 下限", value: "≥ 5 cmH₂O" },
+      { label: "Pplat", value: "≤ 30 cmH₂O" },
+      { label: "pH", value: "7.30–7.45" },
+      { label: "VT 目標", value: "6 mL/kg PBW（初 8→降到 6）" },
+      { label: "I:E", value: "吸氣時間 < 呼氣時間" },
+    ],
+    inclusion: [
+      "急性發作",
+      "PaO₂/FiO₂ ≤ 300（依海拔校正）",
+      "雙側浸潤（斑塊／瀰漫／均質）符合肺水腫",
+      "無左心房高壓臨床證據",
+    ],
+    setup: [
+      "算 PBW：男 50 + 2.3×(身高吋−60)；女 45.5 + 2.3×(身高吋−60)。公分換吋：÷2.54。",
+      "任選模式；初始 VT = 8 mL/kg PBW。",
+      "每 ≤2 小時降 1 mL/kg，直到 VT = 6 mL/kg PBW。",
+      "初設 RR 接近原本分鐘通氣量（上限 35）。",
+      "依 Pplat 與 pH 目標微調 VT／RR。",
+    ],
+    pplat: [
+      "至少每 4 小時、每次改 PEEP／VT 後測 Pplat（0.5 秒吸氣暫停）。",
+      "Pplat >30：VT 每次降 1 mL/kg（最低 4）。",
+      "Pplat <25 且 VT<6：每次升 1 mL/kg，直到 Pplat>25 或 VT=6。",
+      "Pplat<30 但 stacking／不同步：可升至 7–8 mL/kg（仍維持 Pplat<30）。",
+    ],
+    ph: [
+      "酸中毒 pH 7.15–7.30：加快 RR 直到 pH>7.30 或 PaCO₂<25（RR≤35）。",
+      "pH <7.15：RR 提到 35；仍 <7.15 可逐步加 VT（可暫時超過 Pplat 30）；可給 NaHCO₃。",
+      "鹼中毒 pH >7.45：盡量降 RR。",
+    ],
+    peepLow: {
+      title: "Lower PEEP / higher FiO₂",
+      rows: [
+        { fio2: "0.3", peep: "5" },
+        { fio2: "0.4", peep: "5" },
+        { fio2: "0.4", peep: "8" },
+        { fio2: "0.5", peep: "8" },
+        { fio2: "0.5", peep: "10" },
+        { fio2: "0.6", peep: "10" },
+        { fio2: "0.7", peep: "10" },
+        { fio2: "0.7", peep: "12" },
+        { fio2: "0.7", peep: "14" },
+        { fio2: "0.8", peep: "14" },
+        { fio2: "0.9", peep: "14" },
+        { fio2: "0.9", peep: "16" },
+        { fio2: "0.9", peep: "18" },
+        { fio2: "1.0", peep: "18–24" },
+      ],
+    },
+    peepHigh: {
+      title: "Higher PEEP / lower FiO₂",
+      rows: [
+        { fio2: "0.3", peep: "5" },
+        { fio2: "0.3", peep: "8" },
+        { fio2: "0.3", peep: "10" },
+        { fio2: "0.3", peep: "12" },
+        { fio2: "0.3", peep: "14" },
+        { fio2: "0.4", peep: "14" },
+        { fio2: "0.4", peep: "16" },
+        { fio2: "0.5", peep: "16" },
+        { fio2: "0.5", peep: "18" },
+        { fio2: "0.5–0.8", peep: "20" },
+        { fio2: "0.8", peep: "22" },
+        { fio2: "0.9", peep: "22" },
+        { fio2: "1.0", peep: "22" },
+        { fio2: "1.0", peep: "24" },
+      ],
+    },
+    weaning: [
+      "每日評估 SBT：FiO₂≤0.40 且 PEEP≤8；且不高於前一日；有自發呼吸；SBP≥90 無升壓劑；無神經肌肉阻斷。",
+      "SBT 最長 120 分：T-piece／氣切罩／CPAP≤5 + PS≤5；FiO₂<0.5、PEEP<5。",
+      "耐受：SpO₂≥90 或 PaO₂≥60；自發 VT≥4 mL/kg；RR≤35；pH≥7.3；無明顯窘迫（HR>120% 基準、輔助肌、腹悖、盜汗、明顯喘 ≥2 項）。",
+      "耐受 ≥30 分可考慮拔管；否則回原設定。",
+      "Unassisted breathing：拔管後面罩／鼻導管／room air；或 T-tube／氣切罩；或 CPAP≤5 且無 PS／IMV。",
+    ],
+  },
+
+  ecmo: {
+    pearls: [
+      {
+        title: "適應（常見）",
+        body: "嚴重呼吸衰竭（如重度 ARDS，常規保護通氣＋俯臥／NMBA 仍難維持氧合／通氣）；心因性休克／停跳可考慮 VA-ECMO。依 ELSO／院內條件。",
+      },
+      {
+        title: "模式",
+        body: "VV：主要支持氣體交換。VA：心肺支持。VAV／VVA 等為混合配置。",
+      },
+      {
+        title: "呼吸器併用（VV 常見）",
+        body: "「休息肺」：低 VT／低平台壓、適度 PEEP、避免過度 FiO₂；細節依院內 ECMO lung rest protocol。",
+      },
+    ],
+    targets: [
+      { label: "血流量（成人粗估）", value: "約 60–80 mL/kg/min 起調", hint: "依氧合／灌流調" },
+      { label: "Sweep gas", value: "依 PaCO₂／pH 調", hint: "↑sweep → ↓CO₂" },
+      { label: "FdO₂（blender）", value: "常自 1.0 起", hint: "依 SaO₂／PaO₂" },
+      { label: "抗凝（UFH 常見）", value: "aPTT／anti-Xa 目標依院內", hint: "出血風險個別化" },
+      { label: "Hb", value: "常維持較高以利攜氧", hint: "院內閾值為準" },
+      { label: "管路監測", value: "壓力、顏色、血栓、氣泡", hint: "定期巡視" },
+    ],
+    checklist: [
+      "置入前後：血管評估、ECHO、抗凝禁忌、輸血準備。",
+      "運轉中：流量／轉速、膜肺壓差、血氣、溶血指標、肢體灌流（VA）。",
+      "脫離：逐步降流量／sweep，評估心肺是否可自負；有計畫的 trial off。",
+    ],
+  },
+
+  drugs: [
+    {
+      group: "升壓／強心",
+      items: [
+        {
+          name: "Norepinephrine",
+          dose: "0.01–0.5（可更高）µg/kg/min",
+          note: "敗血性休克首選；周邊短時可用，盡快中央線",
+        },
+        {
+          name: "Vasopressin",
+          dose: "固定 0.03 U/min（常見）",
+          note: "常與 NE 併用；不依體重滴定",
+        },
+        {
+          name: "Epinephrine",
+          dose: "0.01–0.5 µg/kg/min",
+          note: "心因／難以恢復之休克；注意乳酸／心律",
+        },
+        {
+          name: "Dopamine",
+          dose: "2–20 µg/kg/min",
+          note: "較少作首選；劑量相關受體效應",
+        },
+        {
+          name: "Dobutamine",
+          dose: "2–20 µg/kg/min",
+          note: "心輸出不足、血管阻力不低時",
+        },
+        {
+          name: "Phenylephrine",
+          dose: "0.1–1.5 µg/kg/min 或 bolus",
+          note: "純 α；術中／麻醉相關低血壓常用",
+        },
+      ],
+    },
+    {
+      group: "鎮靜／止痛／麻痺",
+      items: [
+        {
+          name: "Propofol",
+          dose: "5–50 µg/kg/min（或 0.3–3 mg/kg/h）",
+          note: "短效；注意低血壓、高 TG、PRIS",
+        },
+        {
+          name: "Midazolam",
+          dose: "0.02–0.1 mg/kg/h",
+          note: "長時間易蓄積；譫妄風險",
+        },
+        {
+          name: "Dexmedetomidine",
+          dose: "0.2–1.4 µg/kg/h",
+          note: "可合作鎮靜；心搏過緩／低血壓",
+        },
+        {
+          name: "Fentanyl",
+          dose: "0.5–2 µg/kg/h（或 25–200 µg/h）",
+          note: "加護止痛主幹之一",
+        },
+        {
+          name: "Morphine",
+          dose: "1–5 mg/h 或 0.05–0.1 mg/kg/h",
+          note: "腎功能差／血流動力不穩慎用",
+        },
+        {
+          name: "Cisatracurium",
+          dose: "bolus 0.1–0.2 mg/kg → 1–3 µg/kg/min",
+          note: "ARDS／同步不良；需鎮靜＋TOF 監測",
+        },
+      ],
+    },
+    {
+      group: "抗心律／其他常用",
+      items: [
+        {
+          name: "Amiodarone",
+          dose: "150 mg／10 min → 1 mg/min×6 h → 0.5 mg/min",
+          note: "AF／VT 等；低血壓、肝／甲狀腺",
+        },
+        {
+          name: "Nicardipine",
+          dose: "2.5–15 mg/h",
+          note: "血壓滴定；神經外科常用",
+        },
+        {
+          name: "Clevidipine",
+          dose: "1–21 mg/h",
+          note: "超短效靜脈降壓",
+        },
+        {
+          name: "Insulin（R）IV",
+          dose: "0.05–0.1 U/kg/h 起調",
+          note: "DKA／HHS／嚴控血糖依 protocol",
+        },
+        {
+          name: "Heparin（治療性）",
+          dose: "bolus 後 12–18 U/kg/h 起調",
+          note: "依 aPTT／anti-Xa；ECMO 另訂",
+        },
+        {
+          name: "N-acetylcysteine",
+          dose: "依 acetaminophen／顯影劑 protocol",
+          note: "勿與一般霧化劑量混淆",
+        },
+      ],
+    },
+    {
+      group: "電解質快速參考",
+      items: [
+        {
+          name: "KCl IV",
+          dose: "常見 10 mEq／hr（周邊）；中央可較快依院規",
+          note: "監測心律；腎功能／尿量",
+        },
+        {
+          name: "MgSO₄",
+          dose: "1–2 g IV（30–60 min）常見",
+          note: "低鎂、 Twave／TdP 相關",
+        },
+        {
+          name: "Ca gluconate",
+          dose: "1–2 g IV",
+          note: "低鈣、高鉀心臟保護（非降 K）",
+        },
+        {
+          name: "NaHCO₃",
+          dose: "依 ABG／病因；ARDS 酸中毒可考慮",
+          note: "注意 CO₂／容量／鈉負荷",
+        },
+      ],
+    },
+  ],
+};
