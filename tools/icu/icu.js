@@ -30,7 +30,7 @@
 
   function placeholderFor(v) {
     if (v === "drugs") return "搜尋藥物…";
-    if (v === "ecmo") return "搜尋 heparin、flow、抖、weaning…";
+    if (v === "ecmo") return "搜尋 ELSO、VV、ECPR、weaning…";
     if (v === "sepsis") return "搜尋 SSC、抗生素、MAP、NE…";
     if (v === "hemo") return "搜尋 CO、CI、SVR、ScvO₂…";
     return "搜尋 ARDS、PEEP、VT、SBT…";
@@ -442,6 +442,41 @@
       goals.appendChild(card);
     });
     if (goals.children.length) root.appendChild(goals);
+
+    (data.ecmo.guidelines || []).forEach((g) => {
+      const guideKeys = [g.title, g.source, g.note, g.id, ...(g.sections || []).flatMap((s) => [s.title, ...(s.points || [])])];
+      const pearlKeys = (g.pearls || []).flatMap((p) => [p.label, p.value, p.hint]);
+      if (query && !hit(...guideKeys, ...pearlKeys)) return;
+
+      const head = document.createElement("article");
+      head.className = "icu-card";
+      head.innerHTML = `
+        <h3>${g.title}</h3>
+        <p class="hint" style="margin-top:0.35rem">${g.source}</p>
+        <p class="hint">${g.note}</p>
+        <p class="hint"><a href="${g.url}" target="_blank" rel="noopener">原文連結</a></p>
+      `;
+      root.appendChild(head);
+
+      if (g.pearls?.length) {
+        const gGoals = document.createElement("div");
+        gGoals.className = "goal-grid";
+        g.pearls.forEach((t) => {
+          if (query && !hit(t.label, t.value, t.hint, g.id, g.title)) return;
+          const card = document.createElement("div");
+          card.className = "goal-card";
+          card.innerHTML = `<div class="goal-card__label">${t.label}</div><div class="goal-card__value">${t.value}</div><div class="goal-card__hint">${t.hint}</div>`;
+          gGoals.appendChild(card);
+        });
+        if (gGoals.children.length) root.appendChild(gGoals);
+      }
+
+      (g.sections || []).forEach((sec) => {
+        if (query && !hit(sec.title, ...(sec.points || []), g.title, g.id)) return;
+        const block = listBlock(sec.title, sec.points);
+        if (block) root.appendChild(block);
+      });
+    });
 
     if (data.ecmo.bedside?.length) {
       const wrap = document.createElement("section");

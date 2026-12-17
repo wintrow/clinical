@@ -1,7 +1,7 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet／ARDS 2024、血流動力參數、SSC 2026、ECMO／藥物為加護常用參考；院內 protocol 為準。",
+    note: "ARDSnet／ARDS 2024、血流動力參數、SSC 2026、ELSO VV／ECPR、ECMO／藥物為加護常用參考；院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
     ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
@@ -363,16 +363,136 @@ window.ICU_DATA = {
       },
       {
         title: "呼吸器併用（VV 常見）",
-        body: "「休息肺」：低 VT／低平台壓、適度 PEEP、避免過度 FiO₂；細節依院內 ECMO lung rest protocol。",
+        body: "ELSO lung rest：Pplat 建議 <25（可接受 ≤30）cmH₂O、PEEP ≥10、RR 常 4–15、FiO₂ 盡量低；氣體交換以 ECMO 為主，勿為低 SpO₂ 就猛調呼吸器。",
+      },
+    ],
+    guidelines: [
+      {
+        id: "vv",
+        title: "ELSO VV-ECMO 指引（成人）",
+        source: "ASAIO J. 2021;67:601–610 · ELSO",
+        url: "https://www.ovid.com/jnls/asaiojournal/fulltext/10.1097/mat.0000000000001432~management-of-adult-patients-supported-with-venovenous",
+        note: "成人呼吸衰竭 VV-ECMO：選案、啟動、管路、管理與脫離共識。非正式 GRADE；院內 protocol 為準。",
+        pearls: [
+          { label: "低氧門檻", value: "P/F <80 mmHg", hint: "最佳治療＋俯臥（無禁忌）後仍難治" },
+          { label: "高 CO₂ 門檻", value: "pH <7.25 且 PaCO₂ ≥60", hint: "RR 35、Pplat ≤30 仍難治" },
+          { label: "絕對禁忌概念", value: "無望恢復且無脫機／移植計畫", hint: "其餘多為相對禁忌" },
+          { label: "Lung rest", value: "Pplat <25 · PEEP ≥10", hint: "FiO₂ 盡量低；CO₂ 靠 sweep" },
+          { label: "啟動 sweep／flow", value: "常自 ~2 LPM 起調", hint: "避免 PaCO₂ 驟降→神經傷害" },
+          { label: "SaO₂ 預期", value: "常 80–90%", hint: "看組織灌流／DO₂，勿只盯飽和度" },
+        ],
+        sections: [
+          {
+            title: "適應／禁忌（摘）",
+            points: [
+              "適應：可逆之嚴重急性呼吸衰竭，常規治療（含俯臥）仍難治；可作肺移植橋接或移植後 graft dysfunction。",
+              "常見情境：ARDS、氣喘危象、大支氣管胸膜瘻、吸入傷、胸外傷／肺挫傷、瀰漫性肺出血等。",
+              "相對禁忌：CNS 出血／嚴重腦傷、全身出血、無法抗凝、免疫抑制、高齡（風險隨年齡升，無絕對切點）、機械通氣 >7 天且 Pplat >30＋FiO₂ >90%。",
+              "無法自行上機的中心：應提早評估轉送；RESP（上機後存活）與 Murray score（不上機死亡率）可協助決策。",
+            ],
+          },
+          {
+            title: "氧合／流量／Recirculation",
+            points: [
+              "VV 氧輸送≈流量×（出口−入口血氧含量）；休息代謝約需 DO₂ ≥300 mL/m²/min；circuit 常需提供 ≥240 mL/m²/min O₂。",
+              "例：80 kg、Hb 12 g/dL，約需 ECMO flow ~4 L/min 達目標；flow / CO 常需 ≥60% 才較易維持 SaO₂ ≥90%。",
+              "Recirculation：引流端血變亮／靜脈飽和度異常升高；flow 升反而全身飽和度掉時要懷疑。",
+              "低氧查：耗氧↑（敗血、發燒、躁動）、recirculation、流量不足；調 ECMO 優先於調高呼吸器。",
+            ],
+          },
+          {
+            title: "呼吸器與體液",
+            points: [
+              "CESAR／EOLIA 休息肺概念：Pplat ≤24–25、PEEP ≥10、FiO₂ 0.3–0.5、RR 常偏低。",
+              "氧合／CO₂ 未達標時，優先調 ECMO（flow／FdO₂／sweep），而非調高呼吸器。",
+              "初期常需補液以維持流量；穩定後採限制體液、爭取負平衡（有助預後相關觀察）。",
+              "Suck-down／流量驟掉 >1–2 L：先降轉速，調姿勢／補液，再緩升；防溶血與氣穴。",
+            ],
+          },
+          {
+            title: "VV 脫離（摘）",
+            points: [
+              "準備脫離：插管者 FiO₂ ≤60%、PEEP ≤10、PaO₂ ≥70；VT ≤6 mL/kg、Pplat ≤28、RR ≤28；影像改善。",
+              "可先降 flow 至 1–1.5 L 或降 FdO₂ 測氧合儲備；sweep <2 L 仍可接受 PaCO₂／呼吸功。",
+              "步驟常：降 FdO₂ → 降 sweep → off-sweep 2–3 h → 確認 ABG 後拔管；維持 blood flow >1 L／cannula 防血栓。",
+              "拔管前停 heparin ≥1 h；IJ 套管可 Trendelenburg；之後注意 DVT。",
+            ],
+          },
+          {
+            title: "實務提醒／陷阱",
+            points: [
+              "ECMO 前先做足 ARDS 證據治療（低 VT、俯臥）；俯臥是互補，不是被 ECMO 取代。",
+              "低飽和度勿過度調高呼吸器；否則失去 lung rest 的主要好處。",
+              "勿為等太久才上機／轉院；必要時提早聯繫。",
+              "單純呼吸衰竭且心因會隨氣體交換改善者，勿輕易改 VA；低飽和度也勿只為氧合就 VV→VA（風險升、氧輸送未必更好）。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "ecpr",
+        title: "ELSO ECPR 指引（成人）",
+        source: "ASAIO J. 2021;67:221–228 · ELSO Interim",
+        url: "https://www.ovid.com/jnls/asaiojournal/fulltext/10.1097/mat.0000000000001344~extracorporeal-cardiopulmonary-resuscitation-in-adults",
+        note: "難治心停之 VA-ECMO（ECPR）：選案、時效、置管與早期管理共識。ELSO 登錄出院存活約 29%；院內 protocol 為準。",
+        pearls: [
+          { label: "考慮時點", value: "CPR 10–15（至 20）min 無效", hint: "目標：心停→ECMO flow <60 min" },
+          { label: "模式", value: "VA-ECMO", hint: "快速恢復器官灌流與氣體交換" },
+          { label: "初始流量", value: "3–4 L/min（約 20 秒漸升）", hint: "≥3 L 可停壓胸" },
+          { label: "MAP", value: "≥60 且 <80 mmHg", hint: "灌流 vs 減輕 LV distension" },
+          { label: "SpO₂ 目標", value: "92–97%", hint: "避免過度氧合" },
+          { label: "體溫", value: "33–36°C ×24 h", hint: "再用氧合器熱交換器控溫" },
+        ],
+        sections: [
+          {
+            title: "選案範例（院內應自訂）",
+            points: [
+              "年齡 <70；目擊心停；no-flow <5 min（含旁觀者 CPR）。",
+              "初始心律 VF／pVT／PEA；low-flow（心停→ECMO）目標 <60 min。",
+              "CPR 中 ETCO₂ >10 mmHg；間歇 ROSC／反覆 VF；CPR 中有 signs of life 為相對佳兆。",
+              "無已知末期共病且符合病人目標；排除 >mild 主動脈瓣閉鎖不全。",
+              "可先作 bridge-to-decision，但需有明確停止／轉長期支持的討論架構。",
+            ],
+          },
+          {
+            title: "置管與 ACLS 調整",
+            points: [
+              "股動靜脈 percutaneous（超音波即時）；優先「時間到支持」，單側雙管可接受。",
+              "動脈常 15–17 Fr（大體型可 17–19）、靜脈 19–25 Fr multistage；多數電路 15 Fr 動脈即可 >4 L/min。",
+              "導絲／套管位置需影像確認（超音波±TEE／透視）；壓胸盡量不中斷，機械壓胸裝置可減少疲勞與晃動。",
+              "導絲進入後慎重除顫（電傷風險）；臨接上機前停 adrenaline bolus，避免 VA flow 建立時嚴重高血壓。",
+              "遠端灌流套管（同側 SFA 順向）理想 4 h 內置入，但勿拖延 PCI／急診止血影像。",
+            ],
+          },
+          {
+            title: "上機後數小時重點",
+            points: [
+              "引流端尖端在 RA；右側上肢動脈壓／血氣（易反映腦氧合／Harlequin 相關混合點）。",
+              "無明顯非心因時，建議緊急冠脈造影（不論年齡／心律）。",
+              "常規盡早 CT（腦±肺動脈±腹骨盆）找病因、腦傷、壓胸相關出血；flow 不穩要查腹／胸出血、填塞、LV distension。",
+              "PEEP ≥10 可減輕 LV afterload／肺水腫；有 ROSC 時調 sweep／通氣避免低碳酸血症。",
+              "LV distension／肺鬱血可考慮 IABP、Impella、直接 LV vent 或 atrial septostomy。",
+            ],
+          },
+          {
+            title: "脫離與後續",
+            points: [
+              "處理病因後，常需數日（文獻常見 3–4 天）再評估脫離；過早拔管易崩、過久增加併發症。",
+              "逐步降 flow 至 0.5–1.0 L，每階 Echo＋血流動力；試脫離後至拔管前可暫升回 ~2 L 減血栓。",
+              "神經完好但心肌不恢復：早與 VAD／移植中心討論；否則考慮緩和拔管。",
+              "ECPR 需預先訂選案、停止條件與模擬訓練；OHCA 僅極少數符合，勿犧牲大多數傳統 CPR 品質。",
+            ],
+          },
+        ],
       },
     ],
     targets: [
-      { label: "血流量（成人粗估）", value: "約 60–80 mL/kg/min 起調", hint: "依氧合／灌流調" },
-      { label: "Sweep gas", value: "依 PaCO₂／pH 調", hint: "↑sweep → ↓CO₂（CO₂ washout）" },
+      { label: "血流量（成人粗估）", value: "約 60–80 mL/kg/min 起調", hint: "依氧合／灌流調；VV 看 flow/CO" },
+      { label: "Sweep gas", value: "常自 ~2 LPM 起調", hint: "↑sweep → ↓CO₂；避免驟降" },
       { label: "FdO₂（blender）", value: "常自 1.0 起", hint: "依 SaO₂／PaO₂" },
       { label: "ACT（參考）", value: "Q8H · 180–200 sec", hint: "非絕對；院內 protocol 為準" },
       { label: "aPTT（參考）", value: "Q4H · 40–45 sec", hint: "非絕對；出血優先於血栓風險權衡" },
-      { label: "VA mean BP", value: "約 60–80 mmHg", hint: "過高可致管路抖動等" },
+      { label: "VA mean BP", value: "約 60–80 mmHg", hint: "ECPR 建議 ≥60 且 <80" },
     ],
     bedside: [
       {
@@ -435,8 +555,8 @@ window.ICU_DATA = {
       {
         title: "Weaning ECMO",
         points: [
-          "VV：逐步調 FiO₂、O₂ flow（blender）、轉速。",
-          "VA：主要以轉速為主；氧合設定（O₂）依中心 protocol 評估。",
+          "VV（ELSO）：降 FdO₂ → 降 sweep → off-sweep 試脫；或先降 flow 至 1–1.5 L 測氧合。",
+          "VA／ECPR：逐步降轉速／flow，Echo＋血流動力逐步評估；試脫後拔管前可暫升流量防血栓。",
           "脫離前確認心肺可自負；有計畫的 trial off。",
         ],
       },
@@ -477,18 +597,19 @@ window.ICU_DATA = {
         ],
       },
       {
-        title: "呼吸衰竭（VV 常見門檻概念）",
+        title: "呼吸衰竭（ELSO VV 門檻概念）",
         points: [
-          "重度 ARDS：PaO₂/FiO₂ 極低、保護通氣＋俯臥／NMBA／高 PEEP 仍難維持。",
-          "Oxygenation Index（OI）= (MAP×FiO₂×100)／PaO₂；兒科文獻常見 OI 持續偏高作為討論 ECMO 的訊號。",
-          "難治高二氧化碳／嚴重酸中毒、嚴重氣漏、或急劇惡化。",
-          "正式適應／禁忌以 ELSO 與院內 protocol 為準。",
+          "低氧：P/F <80 mmHg，最佳治療（含俯臥，無禁忌時）後仍難治（EOLIA 等切點之一）。",
+          "高 CO₂：pH <7.25（且常伴 PaCO₂ ≥60），在 RR 35、Pplat ≤30 的最佳通氣下仍難治。",
+          "Oxygenation Index（OI）= (MAP×FiO₂×100)／PaO₂；兒科文獻常見 OI 持續偏高作為討論訊號。",
+          "正式適應／禁忌以 ELSO 與院內 protocol 為準；機械通氣過久（尤其高強度 >7 天）預後較差。",
         ],
       },
       {
         title: "其他常用判斷工具",
         points: [
           "RESP score：VV-ECMO 存活預測參考。",
+          "Murray／Lung Injury Score：未上機死亡率粗估，協助轉院時機。",
           "SAVE score：VA-ECMO（心因）存活預測參考。",
           "SOFA／SAPS：整體重症嚴重度，非 ECMO 專用。",
           "最終仍依可逆性、禁忌（嚴重不可逆腦傷等）與資源綜合決定。",
@@ -496,9 +617,9 @@ window.ICU_DATA = {
       },
     ],
     checklist: [
-      "置入前後：血管評估、ECHO、抗凝禁忌、輸血準備；記錄 pre-ECMO VIS。",
-      "運轉中：流量／轉速、膜肺壓差、血氣、溶血指標、肢體灌流（VA）；追蹤 VIS 變化。",
-      "脫離：逐步降流量／sweep，評估心肺是否可自負；有計畫的 trial off。",
+      "置入前後：血管評估、ECHO、抗凝禁忌、輸血準備；記錄 pre-ECMO VIS；ECPR 同步高品質 CPR。",
+      "運轉中：流量／轉速、膜肺壓差、血氣、溶血指標、肢體灌流（VA／遠端套管）；追蹤 VIS 變化。",
+      "脫離：VV 降 FdO₂／sweep；VA 降 flow＋Echo；有計畫的 trial off。",
     ],
   },
 
