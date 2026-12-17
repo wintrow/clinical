@@ -115,9 +115,63 @@ window.ICU_DATA = {
       { label: "Hb", value: "常維持較高以利攜氧", hint: "院內閾值為準" },
       { label: "管路監測", value: "壓力、顏色、血栓、氣泡", hint: "定期巡視" },
     ],
+    scores: {
+      formulas: [
+        {
+          name: "Inotropic Score（IS, Wernovsky）",
+          formula:
+            "IS = dopamine + dobutamine + 100×epinephrine（皆 µg/kg/min）",
+        },
+        {
+          name: "Vasoactive-Inotropic Score（VIS, Gaies）",
+          formula:
+            "VIS = IS + 10×milrinone + 10,000×vasopressin（U/kg/min）+ 100×norepinephrine",
+        },
+        {
+          name: "擴充（部分研究）",
+          formula:
+            "可再加 50×levosimendan（µg/kg/min）；phenylephrine 等權重各家不一，本頁以 Gaies VIS 為主。",
+        },
+      ],
+      notes: [
+        "VIS 量化藥理循環支持強度；相同分數可能來自心因、血管麻痺或混合休克，需搭配 Echo／乳酸／灌流一起看。",
+        "ECMO 前 VIS 與預後相關；一例成人研究：pre-ECMO VIS ≥61.4 存活勝算較低，且高 VIS 時較常走向 V-VA（非單純 V-V）。切點非絕對，僅供參考。",
+        "Vasopressin 臨床常開 U/min：換成 U/kg/min = (U/min)÷體重 kg，再×10,000 進 VIS。",
+      ],
+    },
+    criteria: [
+      {
+        title: "循環／心因（常與高 VIS 一併評估）",
+        points: [
+          "適當補液後仍低灌流：乳酸上升不降、ScvO₂／SvO₂ 偏低、尿少、皮膚灌流差。",
+          "持續低血壓（如 SBP<90）且高劑量升壓／強心（高 VIS／NE 高等價劑量）。",
+          "心輸出明顯不足（CI 低）、快速惡化的心室功能、難治心律不整合併低灌流。",
+          "需 CPR／ECPR、或 bypass 後無法脫離（心外情境）。",
+          "小兒／青年部分中心用 inotropic equivalent 切點（例 IE>50×1 h 或 >45×8 h）作討論門檻，非普世標準。",
+        ],
+      },
+      {
+        title: "呼吸衰竭（VV 常見門檻概念）",
+        points: [
+          "重度 ARDS：PaO₂/FiO₂ 極低、保護通氣＋俯臥／NMBA／高 PEEP 仍難維持。",
+          "Oxygenation Index（OI）= (MAP×FiO₂×100)／PaO₂；兒科文獻常見 OI 持續偏高作為討論 ECMO 的訊號。",
+          "難治高二氧化碳／嚴重酸中毒、嚴重氣漏、或急劇惡化。",
+          "正式適應／禁忌以 ELSO 與院內 protocol 為準。",
+        ],
+      },
+      {
+        title: "其他常用判斷工具",
+        points: [
+          "RESP score：VV-ECMO 存活預測參考。",
+          "SAVE score：VA-ECMO（心因）存活預測參考。",
+          "SOFA／SAPS：整體重症嚴重度，非 ECMO 專用。",
+          "最終仍依可逆性、禁忌（嚴重不可逆腦傷等）與資源綜合決定。",
+        ],
+      },
+    ],
     checklist: [
-      "置入前後：血管評估、ECHO、抗凝禁忌、輸血準備。",
-      "運轉中：流量／轉速、膜肺壓差、血氣、溶血指標、肢體灌流（VA）。",
+      "置入前後：血管評估、ECHO、抗凝禁忌、輸血準備；記錄 pre-ECMO VIS。",
+      "運轉中：流量／轉速、膜肺壓差、血氣、溶血指標、肢體灌流（VA）；追蹤 VIS 變化。",
       "脫離：逐步降流量／sweep，評估心肺是否可自負；有計畫的 trial off。",
     ],
   },

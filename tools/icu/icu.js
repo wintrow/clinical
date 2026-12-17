@@ -41,7 +41,7 @@
           view === "drugs"
             ? "搜尋藥物…"
             : view === "ecmo"
-              ? "搜尋 ECMO…"
+              ? "搜尋 VIS、IS、OI、適應…"
               : "搜尋 PEEP、VT、SBT…";
         render();
       });
@@ -169,6 +169,61 @@
     renderPbw();
   }
 
+  function numVal(id) {
+    const v = parseFloat($(id)?.value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  }
+
+  function renderVis() {
+    const wt = parseFloat($("vis-wt")?.value);
+    const dopa = numVal("vis-dopa");
+    const dobu = numVal("vis-dobu");
+    const epi = numVal("vis-epi");
+    const norepi = numVal("vis-norepi");
+    const mil = numVal("vis-mil");
+    const vasoUmin = numVal("vis-vaso");
+    const levo = numVal("vis-levo");
+    const out = $("vis-out");
+    if (!out) return;
+
+    if (!(wt > 0)) {
+      out.innerHTML = `<p class="hint">輸入體重後計算 IS／VIS（劑量空白視為 0）。</p>`;
+      return;
+    }
+
+    const vasoPerKg = vasoUmin / wt;
+    const is = dopa + dobu + 100 * epi;
+    const vis = is + 10 * mil + 10000 * vasoPerKg + 100 * norepi;
+    const visLevo = vis + 50 * levo;
+
+    let flag = "支持強度相對低";
+    let flagClass = "vis-flag--low";
+    if (vis >= 61.4) {
+      flag = "文獻中 pre-ECMO VIS≥61.4 與較差存活相關（參考切點）";
+      flagClass = "vis-flag--high";
+    } else if (vis >= 30) {
+      flag = "中高強度藥理支持，需合併灌流／Echo 評估";
+      flagClass = "vis-flag--mid";
+    }
+
+    out.innerHTML = `
+      <div class="pbw-grid">
+        <div><span>IS</span><strong>${is.toFixed(1)}</strong></div>
+        <div><span>VIS（Gaies）</span><strong>${vis.toFixed(1)}</strong></div>
+        <div><span>VIS＋levo</span><strong>${visLevo.toFixed(1)}</strong></div>
+        <div><span>AVP</span><strong>${vasoPerKg.toFixed(5)} U/kg/min</strong></div>
+      </div>
+      <p class="vis-flag ${flagClass}">${flag}</p>
+    `;
+  }
+
+  function bindVisCalc(root) {
+    root.querySelectorAll("[data-vis]").forEach((el) => {
+      el.addEventListener("input", renderVis);
+    });
+    renderVis();
+  }
+
   function renderEcmo() {
     const root = $("ecmo-body");
     root.innerHTML = "";
@@ -183,6 +238,48 @@
       goals.appendChild(card);
     });
     root.appendChild(goals);
+
+    const showScores =
+      !query ||
+      hit("vis", "is", "inotropic", "vasoactive", "分數", "升壓", "強心", "gaies", "wernovsky");
+
+    if (showScores) {
+      const calc = document.createElement("section");
+      calc.className = "icu-card pbw-card";
+      calc.innerHTML = `
+        <h3>IS／VIS 計算</h3>
+        <p class="hint" style="margin-top:0.35rem">單位：強心／升壓為 µg/kg/min；Vasopressin 為 U/min（會依體重換算）。</p>
+        <div class="vis-form">
+          <label>體重 <span><input id="vis-wt" data-vis type="number" inputmode="decimal" min="1" step="0.1" placeholder="70" /> kg</span></label>
+          <label>Dopamine <span><input id="vis-dopa" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
+          <label>Dobutamine <span><input id="vis-dobu" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
+          <label>Epinephrine <span><input id="vis-epi" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
+          <label>Norepinephrine <span><input id="vis-norepi" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
+          <label>Milrinone <span><input id="vis-mil" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
+          <label>Vasopressin <span><input id="vis-vaso" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /> U/min</span></label>
+          <label>Levosimendan <span><input id="vis-levo" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
+        </div>
+        <div id="vis-out"></div>
+      `;
+      root.appendChild(calc);
+      bindVisCalc(calc);
+
+      const formulas = document.createElement("article");
+      formulas.className = "icu-card";
+      formulas.innerHTML = `<h3>公式</h3><ul>${data.ecmo.scores.formulas
+        .map((f) => `<li><strong>${f.name}</strong>：${f.formula}</li>`)
+        .join("")}</ul>`;
+      root.appendChild(formulas);
+
+      const notes = listBlock("判讀重點", data.ecmo.scores.notes);
+      if (notes) root.appendChild(notes);
+    }
+
+    data.ecmo.criteria.forEach((c) => {
+      if (query && !hit(c.title, ...(c.points || []))) return;
+      const block = listBlock(c.title, c.points);
+      if (block) root.appendChild(block);
+    });
 
     data.ecmo.pearls.forEach((p) => {
       if (!hit(p.title, p.body)) return;
