@@ -220,10 +220,23 @@
   font-size: 0.86rem;
 }
 
+.ards-core,
 .ards-cats {
   margin-top: 0.65rem;
   display: grid;
   gap: 0.5rem;
+}
+
+.ards-core + .ards-cats {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.icu-card a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .ards-cat {

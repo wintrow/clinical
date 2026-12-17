@@ -24,7 +24,7 @@
   }
 
   function renderMeta() {
-    metaEl.innerHTML = `ARDSnet：<a href="${data.meta.ardsPdf}" target="_blank" rel="noopener">PDF</a> · SSC 2026：<a href="${data.sepsis.url}" target="_blank" rel="noopener">Executive Summary</a>`;
+    metaEl.innerHTML = `ARDSnet：<a href="${data.meta.ardsPdf}" target="_blank" rel="noopener">PDF</a> · ARDS 定義：<a href="${data.meta.ardsDefUrl}" target="_blank" rel="noopener">AJRCCM 2024</a> · SSC 2026：<a href="${data.sepsis.url}" target="_blank" rel="noopener">摘要</a>`;
     footerEl.textContent = data.meta.note;
   }
 
@@ -119,14 +119,21 @@
   }
 
   function renderArdsRatio() {
-    const fio2pct = parseFloat($("ards-fio2")?.value);
+    let fio2pct = parseFloat($("ards-fio2")?.value);
+    const o2flow = parseFloat($("ards-o2flow")?.value);
     const pao2 = parseFloat($("ards-pao2")?.value);
     const spo2 = parseFloat($("ards-spo2")?.value);
     const out = $("ards-ratio-out");
     if (!out) return;
 
+    let estimated = false;
+    if (!(fio2pct > 0) && o2flow >= 0) {
+      fio2pct = Math.min(100, (0.21 + 0.03 * o2flow) * 100);
+      estimated = true;
+    }
+
     if (!(fio2pct > 0)) {
-      out.innerHTML = `<p class="hint">輸入 FiO₂（%）後計算 P/F 或 S/F。</p>`;
+      out.innerHTML = `<p class="hint">輸入 FiO₂（%）或 O₂ 流量後計算 P/F／S/F。</p>`;
       return;
     }
     const fio2 = fio2pct > 1 ? fio2pct / 100 : fio2pct;
@@ -180,7 +187,10 @@
       out.innerHTML = `<p class="hint">再填 PaO₂ 與／或 SpO₂。</p>`;
       return;
     }
-    out.innerHTML = `<div class="pbw-grid">${bits.join("")}</div>`;
+    const estNote = estimated
+      ? `<p class="hint">使用估計 FiO₂ ${(fio2 * 100).toFixed(0)}%（由流量推估）。</p>`
+      : "";
+    out.innerHTML = `${estNote}<div class="pbw-grid">${bits.join("")}</div>`;
   }
 
   function renderVent() {
@@ -206,18 +216,33 @@
       const def = data.vent.ardsDef;
       const ardsCard = document.createElement("section");
       ardsCard.className = "icu-card";
+      const cite = def.cite || data.meta.ardsDefRef || "";
+      const link = def.url
+        ? ` · <a href="${def.url}" target="_blank" rel="noopener">全文</a>`
+        : "";
       ardsCard.innerHTML = `
-        <h3>ARDS 定義（氧合標準）</h3>
-        <p class="hint" style="margin-top:0.35rem">${def.source} · ${data.meta.ardsDefRef}</p>
+        <h3>ARDS 全球新定義（2024）</h3>
+        <p class="hint" style="margin-top:0.35rem">${def.source}${cite ? ` · ${cite}` : ""}${link}</p>
         <p class="hint">${def.note}</p>
+        <div class="ards-core"></div>
         <div class="ards-cats"></div>
         <div class="vis-form" style="margin-top:0.85rem">
           <label>FiO₂ <span><input id="ards-fio2" type="number" inputmode="decimal" min="21" max="100" step="1" placeholder="50" /> %</span></label>
           <label>PaO₂ <span><input id="ards-pao2" type="number" inputmode="decimal" min="0" step="1" placeholder="80" /> mmHg</span></label>
           <label>SpO₂ <span><input id="ards-spo2" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="94" /> %</span></label>
+          <label>O₂ 流量 <span><input id="ards-o2flow" type="number" inputmode="decimal" min="0" step="1" placeholder="30" /> L/min</span></label>
         </div>
+        <p class="hint">無設定 FiO₂ 時可估：FiO₂ ≈ 0.21 + 0.03×流量（L/min）。</p>
         <div id="ards-ratio-out"></div>
       `;
+      const coreWrap = ardsCard.querySelector(".ards-core");
+      (def.core || []).forEach((c) => {
+        if (query && !hit(c.name, ...(c.points || []))) return;
+        const block = document.createElement("div");
+        block.className = "ards-cat";
+        block.innerHTML = `<h4>${c.name}</h4><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+        coreWrap.appendChild(block);
+      });
       const cats = ardsCard.querySelector(".ards-cats");
       def.categories.forEach((c) => {
         if (query && !hit(c.name, ...(c.points || []))) return;
@@ -226,8 +251,20 @@
         block.innerHTML = `<h4>${c.name}</h4><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
         cats.appendChild(block);
       });
+      if (def.practical?.length) {
+        const filtered = def.practical.filter((t) => hit("測量", "實務", t));
+        if (!query || filtered.length) {
+          const prac = document.createElement("div");
+          prac.className = "ards-cat";
+          prac.style.marginTop = "0.75rem";
+          prac.innerHTML = `<h4>測量／實務重點</h4><ul>${(query ? filtered : def.practical)
+            .map((p) => `<li>${p}</li>`)
+            .join("")}</ul>`;
+          ardsCard.appendChild(prac);
+        }
+      }
       root.appendChild(ardsCard);
-      ["ards-fio2", "ards-pao2", "ards-spo2"].forEach((id) => {
+      ["ards-fio2", "ards-pao2", "ards-spo2", "ards-o2flow"].forEach((id) => {
         ardsCard.querySelector("#" + id)?.addEventListener("input", renderArdsRatio);
       });
       renderArdsRatio();

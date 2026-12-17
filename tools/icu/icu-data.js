@@ -1,10 +1,11 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet／ARDS 2024、SSC 2026 Executive Summary、ECMO／藥物為加護常用參考；院內 protocol 為準。",
+    note: "ARDSnet／ARDS 全球新定義（AJRCCM 2024）、SSC 2026、ECMO／藥物為加護常用參考；院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
     ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
+    ardsDefUrl: "https://academic.oup.com/ajrccm/article/209/1/37/8427597",
   },
 
   views: [
@@ -82,14 +83,40 @@ window.ICU_DATA = {
       { label: "I:E", value: "吸氣時間 < 呼氣時間" },
     ],
     ardsDef: {
-      source: "Oxygenation criteria for ARDS（2024 更新）",
-      note: "S/F 僅在 SpO₂ ≤97% 時使用。完整診斷尚需急性時程、雙側浸潤、非心因／液體過負荷為主等條件。",
+      source: "New Global Definition of ARDS（Matthay et al., AJRCCM 2024）",
+      url: "https://academic.oup.com/ajrccm/article/209/1/37/8427597",
+      cite: "Am J Respir Crit Care Med. 2024;209(1):37–47",
+      note: "在 Berlin 基礎上擴充：納入 HFNO、允許 SpO₂/FiO₂、影像可含超音波、資源受限情境放寬裝置要求。",
+      core: [
+        {
+          name: "Risk factors／水腫來源",
+          points: [
+            "有急性誘因（肺炎、肺外感染、創傷、輸血、吸入、休克等）。",
+            "肺水腫非完全／主要歸因於心因性肺水腫或液體過負荷；氣體交換異常非主要歸因於 atelectasis。",
+            "若同時有誘因，即使合併心因／液體過負荷仍可診斷 ARDS。",
+          ],
+        },
+        {
+          name: "Timing",
+          points: [
+            "誘因估計發生後 1 週內，急性出現或惡化的低氧呼吸衰竭；或新出現／惡化的呼吸道症狀。",
+          ],
+        },
+        {
+          name: "Chest imaging",
+          points: [
+            "雙側浸潤：CXR／CT；或超音波雙側 B lines 及／或 consolidation。",
+            "不能完全以積液、塌陷、結節／腫塊解釋。",
+            "超音波操作者需受過訓練（辨識雙側肺通氣喪失與非心因水腫線索，如胸膜線異常）。",
+          ],
+        },
+      ],
       categories: [
         {
           name: "Nonintubated ARDS",
           points: [
-            "P/F ≤300 或 S/F ≤315（SpO₂≤97%）",
-            "需 HFNO ≥30 L/min，或 NIV／CPAP 終末呼氣壓 ≥5 cmH₂O",
+            "P/F ≤300 或 S/F ≤315（僅 SpO₂≤97%）",
+            "HFNO 流量 ≥30 L/min，或 NIV／CPAP 終末呼氣壓 ≥5 cmH₂O",
           ],
         },
         {
@@ -114,9 +141,16 @@ window.ICU_DATA = {
           name: "Resource-limited settings",
           points: [
             "S/F ≤315（SpO₂≤97%）即可作為氧合標準",
-            "此情境診斷不要求 PEEP 或最低氧流量",
+            "不要求 PEEP、最低氧流量，亦不強制 HFNO／NIV／呼吸器可用",
+            "適用於 ABG 及／或進階呼吸支持不常規可得的情境",
           ],
         },
+      ],
+      practical: [
+        "S/F 在 SpO₂ >97% 無效；懷疑異常 Hb（如 metHb）時不建議用脈搏血氧診斷。",
+        "測血氣／血氧：病人安靜休息，且改變姿勢、FiO₂ 或流量後至少 30 分鐘；確認波形與探頭位置。",
+        "資源受限估計 FiO₂ ≈ 0.21 + 0.03 × O₂ 流量（L/min）；有設備設定時優先用實際 FiO₂。",
+        "相對 Berlin：新增 nonintubated（HFNO≥30）；影像可加超音波；資源受限可不需 PEEP／特定裝置。",
       ],
     },
     ardsInterventions: {
