@@ -373,21 +373,27 @@
 
   function renderVis() {
     const wt = parseFloat($("vis-wt")?.value);
-    const dopa = numVal("vis-dopa");
-    const dobu = numVal("vis-dobu");
-    const epi = numVal("vis-epi");
-    const norepi = numVal("vis-norepi");
-    const mil = numVal("vis-mil");
+    const dopaAbs = numVal("vis-dopa");
+    const dobuAbs = numVal("vis-dobu");
+    const epiAbs = numVal("vis-epi");
+    const norepiAbs = numVal("vis-norepi");
+    const milAbs = numVal("vis-mil");
     const vasoUmin = numVal("vis-vaso");
-    const levo = numVal("vis-levo");
+    const levoAbs = numVal("vis-levo");
     const out = $("vis-out");
     if (!out) return;
 
     if (!(wt > 0)) {
-      out.innerHTML = `<p class="hint">輸入體重後計算 IS／VIS（劑量空白視為 0）。</p>`;
+      out.innerHTML = `<p class="hint">輸入體重與滴速（µg/min 或 U/min，不含體重）後計算；空白視為 0。</p>`;
       return;
     }
 
+    const dopa = dopaAbs / wt;
+    const dobu = dobuAbs / wt;
+    const epi = epiAbs / wt;
+    const norepi = norepiAbs / wt;
+    const mil = milAbs / wt;
+    const levo = levoAbs / wt;
     const vasoPerKg = vasoUmin / wt;
     const is = dopa + dobu + 100 * epi;
     const vis = is + 10 * mil + 10000 * vasoPerKg + 100 * norepi;
@@ -408,8 +414,9 @@
         <div><span>IS</span><strong>${is.toFixed(1)}</strong></div>
         <div><span>VIS（Gaies）</span><strong>${vis.toFixed(1)}</strong></div>
         <div><span>VIS＋levo</span><strong>${visLevo.toFixed(1)}</strong></div>
-        <div><span>AVP</span><strong>${vasoPerKg.toFixed(5)} U/kg/min</strong></div>
+        <div><span>換算後 AVP</span><strong>${vasoPerKg.toFixed(5)} U/kg/min</strong></div>
       </div>
+      <p class="hint" style="margin-top:0.65rem">已將 µg/min ÷ 體重 → µg/kg/min 再代入公式（例 NE ${norepiAbs || 0} µg/min ÷ ${wt} kg = ${norepi.toFixed(3)} µg/kg/min）。</p>
       <p class="vis-flag ${flagClass}">${flag}</p>
     `;
   }
@@ -465,16 +472,16 @@
       calc.className = "icu-card pbw-card";
       calc.innerHTML = `
         <h3>IS／VIS 計算</h3>
-        <p class="hint" style="margin-top:0.35rem">單位：強心／升壓為 µg/kg/min；Vasopressin 為 U/min（會依體重換算）。</p>
+        <p class="hint" style="margin-top:0.35rem">輸入<strong>不含體重</strong>的滴速：強心／升壓為 µg/min；Vasopressin 為 U/min。系統會 ÷體重換成公式用的 µg/kg/min（或 U/kg/min）。</p>
         <div class="vis-form">
           <label>體重 <span><input id="vis-wt" data-vis type="number" inputmode="decimal" min="1" step="0.1" placeholder="70" /> kg</span></label>
-          <label>Dopamine <span><input id="vis-dopa" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
-          <label>Dobutamine <span><input id="vis-dobu" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
-          <label>Epinephrine <span><input id="vis-epi" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
-          <label>Norepinephrine <span><input id="vis-norepi" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
-          <label>Milrinone <span><input id="vis-mil" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /></span></label>
+          <label>Dopamine <span><input id="vis-dopa" data-vis type="number" inputmode="decimal" min="0" step="1" placeholder="0" /> µg/min</span></label>
+          <label>Dobutamine <span><input id="vis-dobu" data-vis type="number" inputmode="decimal" min="0" step="1" placeholder="0" /> µg/min</span></label>
+          <label>Epinephrine <span><input id="vis-epi" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /> µg/min</span></label>
+          <label>Norepinephrine <span><input id="vis-norepi" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /> µg/min</span></label>
+          <label>Milrinone <span><input id="vis-mil" data-vis type="number" inputmode="decimal" min="0" step="1" placeholder="0" /> µg/min</span></label>
           <label>Vasopressin <span><input id="vis-vaso" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /> U/min</span></label>
-          <label>Levosimendan <span><input id="vis-levo" data-vis type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" /></span></label>
+          <label>Levosimendan <span><input id="vis-levo" data-vis type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" /> µg/min</span></label>
         </div>
         <div id="vis-out"></div>
       `;

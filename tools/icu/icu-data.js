@@ -462,7 +462,7 @@ window.ICU_DATA = {
       notes: [
         "VIS 量化藥理循環支持強度；相同分數可能來自心因、血管麻痺或混合休克，需搭配 Echo／乳酸／灌流一起看。",
         "ECMO 前 VIS 與預後相關；一例成人研究：pre-ECMO VIS ≥61.4 存活勝算較低，且高 VIS 時較常走向 V-VA（非單純 V-V）。切點非絕對，僅供參考。",
-        "Vasopressin 臨床常開 U/min：換成 U/kg/min = (U/min)÷體重 kg，再×10,000 進 VIS。",
+        "本頁輸入為滴速（µg/min 或 U/min），不含體重；計算時 ÷ kg 換成公式單位。Vasopressin：U/kg/min = (U/min)÷體重，再×10,000 進 VIS。",
       ],
     },
     criteria: [
