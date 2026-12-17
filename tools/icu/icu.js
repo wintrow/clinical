@@ -230,6 +230,61 @@
       renderArdsRatio();
     }
 
+    const showIx =
+      !query ||
+      hit(
+        "corticosteroid",
+        "類固醇",
+        "ecmo",
+        "nmba",
+        "cisatracurium",
+        "peep",
+        "介入",
+        "steroid",
+        "dexamethasone",
+        "prone"
+      );
+
+    if (showIx && data.vent.ardsInterventions) {
+      const ix = data.vent.ardsInterventions;
+      const wrap = document.createElement("section");
+      wrap.className = "icu-card";
+      wrap.innerHTML = `
+        <h3>ARDS 介入建議</h3>
+        <p class="hint" style="margin-top:0.35rem">${ix.source}</p>
+        <div class="ards-ix-list"></div>
+      `;
+      const list = wrap.querySelector(".ards-ix-list");
+      ix.items.forEach((item) => {
+        if (
+          query &&
+          !hit(item.name, item.population, ...(item.precautions || []), ...(item.practical || []))
+        ) {
+          return;
+        }
+        const card = document.createElement("article");
+        card.className = "ards-ix";
+        card.innerHTML = `
+          <div class="ards-ix__head">
+            <h4>${item.name}</h4>
+            <span class="ards-ix__pop">${item.population}</span>
+          </div>
+          <div class="ards-ix__cols">
+            <div>
+              <div class="ards-ix__label">注意</div>
+              <ul>${item.precautions.map((p) => `<li>${p}</li>`).join("")}</ul>
+            </div>
+            <div>
+              <div class="ards-ix__label">實務</div>
+              <ul>${item.practical.map((p) => `<li>${p}</li>`).join("")}</ul>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+      if (list.children.length) root.appendChild(wrap);
+    }
+
     const calc = document.createElement("section");
     calc.className = "icu-card pbw-card";
     calc.innerHTML = `

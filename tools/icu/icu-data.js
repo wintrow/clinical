@@ -1,7 +1,7 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet 整理自 NIH NHLBI protocol card；ARDS 定義氧合標準整理自 2024 更新（Am J Respir Crit Care Med）。ECMO／藥物為加護常用參考，院內 protocol 為準。",
+    note: "ARDSnet 整理自 NIH NHLBI protocol card；ARDS 定義／介入整理自 2024 AJRCCM。ECMO／藥物為加護常用參考，院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
     ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
@@ -56,6 +56,65 @@ window.ICU_DATA = {
           points: [
             "S/F ≤315（SpO₂≤97%）即可作為氧合標準",
             "此情境診斷不要求 PEEP 或最低氧流量",
+          ],
+        },
+      ],
+    },
+    ardsInterventions: {
+      source: "Am J Respir Crit Care Med. 2024;209(1):24–36",
+      items: [
+        {
+          name: "Corticosteroids",
+          population: "PaO₂/FiO₂ < 300",
+          precautions: [
+            "避免用於活動性、未控制之感染（含真菌、結核、寄生蟲等）。",
+            "已知類固醇不耐受或曾有嚴重不良反應者慎用。",
+            "控制不佳之糖尿病／高血糖、嚴重高血壓、嚴重心衰竭、嚴重低鉀、持續胃腸出血、免疫低下、潛在感染風險者慎用。",
+            "急性心肌炎／心肌病變時，類固醇可能有害。",
+          ],
+          practical: [
+            "通常於 ARDS 早期開始（插管／診斷後 7 天內）。",
+            "地塞米松 20 mg IV 每日 ×5 天 → 10 mg IV 每日 ×5 天；或甲倍 1 mg/kg/day（約 7–14 天，再逐漸減量）。",
+            "需監測感染、高血糖、神經肌肉無力、胃腸出血等。",
+          ],
+        },
+        {
+          name: "VV-ECMO",
+          population: "PaO₂/FiO₂ < 80，或 pH < 7.25 且 PaCO₂ ≥ 60",
+          precautions: [
+            "禁忌依 ELSO／院內標準（如無法抗凝的活動性出血、不可逆腦傷、晚期惡性腫瘤等）。",
+          ],
+          practical: [
+            "考慮 ECMO 前，應先啟動較低侵入性治療：肺保護通氣、俯臥、神經肌肉阻斷等。",
+            "轉送／置入時機依中心經驗與資源。",
+          ],
+        },
+        {
+          name: "NMBAs",
+          population: "早期 ARDS（MV ≤48 h）且 PaO₂/FiO₂ ≤ 100",
+          precautions: [
+            "輸注 >48 h 可能增加神經肌肉無力，發生率不明。",
+            "既往神經肌肉疾病者慎用。",
+          ],
+          practical: [
+            "相較深度鎮靜可降死亡；相較淺鎮靜則無明確死亡效益。",
+            "對呼吸器不同步、且調整呼吸器仍無效者可能較有用。",
+            "可 bolus 或持續輸注；改善快可於 48 h 內或更早停用。",
+            "試驗多用 cisatracurium；最佳藥劑未定。",
+          ],
+        },
+        {
+          name: "High PEEP",
+          population: "PaO₂/FiO₂ ≤ 200",
+          precautions: [
+            "持續監測呼吸力學、血流動力與對 PEEP 的反應。",
+            "嚴重血流動力不穩或氣壓傷高風險者更需小心。",
+            "避免延長的 recruitment maneuvers。",
+          ],
+          practical: [
+            "最佳策略未定，依臨床經驗個別化。",
+            "可依氧合滴定，或滴定至最大順應性／可接受的最高安全 Pplat。",
+            "若較高 PEEP 反而惡化氧合、死腔、順應性或血流動力 → 重新評估並調降。",
           ],
         },
       ],

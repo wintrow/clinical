@@ -254,6 +254,75 @@
   margin-top: 0.2rem;
 }
 
+.ards-ix-list {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ards-ix {
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 118, 110, 0.14);
+  background: rgba(15, 118, 110, 0.05);
+}
+
+.ards-ix__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ards-ix__head h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--accent-deep);
+}
+
+.ards-ix__pop {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ards-ix__cols {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ards-ix__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.ards-ix ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.05rem;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+.ards-ix li + li {
+  margin-top: 0.2rem;
+}
+
+@media (min-width: 700px) {
+  .ards-ix__cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .vis-form {
   margin-top: 0.65rem;
   display: grid;
