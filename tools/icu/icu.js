@@ -30,7 +30,7 @@
 
   function placeholderFor(v) {
     if (v === "drugs") return "搜尋藥物…";
-    if (v === "ecmo") return "搜尋 VIS、IS、OI、適應…";
+    if (v === "ecmo") return "搜尋 heparin、flow、抖、weaning…";
     if (v === "sepsis") return "搜尋 SSC、抗生素、MAP、NE…";
     if (v === "hemo") return "搜尋 CO、CI、SVR、ScvO₂…";
     return "搜尋 ARDS、PEEP、VT、SBT…";
@@ -434,7 +434,27 @@
       card.innerHTML = `<div class="goal-card__label">${t.label}</div><div class="goal-card__value">${t.value}</div><div class="goal-card__hint">${t.hint}</div>`;
       goals.appendChild(card);
     });
-    root.appendChild(goals);
+    if (goals.children.length) root.appendChild(goals);
+
+    if (data.ecmo.bedside?.length) {
+      const wrap = document.createElement("section");
+      wrap.className = "icu-card";
+      wrap.innerHTML = `<h3>床邊實務／排除問題</h3><div class="ards-ix-list" id="ecmo-bedside"></div>`;
+      const list = wrap.querySelector("#ecmo-bedside");
+      let shown = 0;
+      data.ecmo.bedside.forEach((item) => {
+        if (query && !hit(item.title, ...(item.points || []))) return;
+        shown += 1;
+        const card = document.createElement("article");
+        card.className = "ards-ix";
+        card.innerHTML = `
+          <div class="ards-ix__head"><h4>${item.title}</h4></div>
+          <ul>${item.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+        `;
+        list.appendChild(card);
+      });
+      if (shown) root.appendChild(wrap);
+    }
 
     const showScores =
       !query ||

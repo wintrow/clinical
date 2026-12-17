@@ -368,11 +368,78 @@ window.ICU_DATA = {
     ],
     targets: [
       { label: "血流量（成人粗估）", value: "約 60–80 mL/kg/min 起調", hint: "依氧合／灌流調" },
-      { label: "Sweep gas", value: "依 PaCO₂／pH 調", hint: "↑sweep → ↓CO₂" },
+      { label: "Sweep gas", value: "依 PaCO₂／pH 調", hint: "↑sweep → ↓CO₂（CO₂ washout）" },
       { label: "FdO₂（blender）", value: "常自 1.0 起", hint: "依 SaO₂／PaO₂" },
-      { label: "抗凝（UFH 常見）", value: "aPTT／anti-Xa 目標依院內", hint: "出血風險個別化" },
-      { label: "Hb", value: "常維持較高以利攜氧", hint: "院內閾值為準" },
-      { label: "管路監測", value: "壓力、顏色、血栓、氣泡", hint: "定期巡視" },
+      { label: "ACT（參考）", value: "Q8H · 180–200 sec", hint: "非絕對；院內 protocol 為準" },
+      { label: "aPTT（參考）", value: "Q4H · 40–45 sec", hint: "非絕對；出血優先於血栓風險權衡" },
+      { label: "VA mean BP", value: "約 60–80 mmHg", hint: "過高可致管路抖動等" },
+    ],
+    bedside: [
+      {
+        title: "要不要用 heparin",
+        points: [
+          "出血通常比血栓更危險；決策需權衡。",
+          "轉速低較易血栓。",
+          "監測參考（非絕對）：ACT Q8H 180–200 sec；aPTT Q4H 40–45 sec。",
+        ],
+      },
+      {
+        title: "管子一直抖",
+        points: [
+          "Volume：CVP 約 12–15，評估血管內容積。",
+          "管子位置：IVC、RA。",
+          "轉速是否過高？",
+          "血壓是否過高（VA-ECMO mean BP 常目標約 60–80 mmHg）？",
+        ],
+      },
+      {
+        title: "Flow 掉",
+        points: [
+          "突然掉：管子折到、血栓、volume。",
+          "慢慢掉：血栓（看 D-dimer）、血壓、volume。",
+          "轉速有變？",
+        ],
+      },
+      {
+        title: "洞口滲血／腫起來",
+        points: [
+          "除非 severe coagulopathy，輸血大多沒用。",
+          "加壓。",
+          "Call CVS。",
+        ],
+      },
+      {
+        title: "腳變紫／花花的",
+        points: [
+          "考慮 distal perfusion catheter。",
+          "分辨單腳（局部灌流／管路相關）或雙腳（可能休克／系統性低灌流）。",
+        ],
+      },
+      {
+        title: "呼吸器 O₂ 調不下來",
+        points: [
+          "管路漏氣？（看 A／V 端顏色）",
+          "氧合器功能？",
+          "Flow 足夠？",
+          "管路位置太近？（recirculation／autocirculation）",
+          "耗氧量太大？",
+        ],
+      },
+      {
+        title: "CO₂ washout",
+        points: [
+          "可調 ECMO sweep gas，或調呼吸器分鐘通氣量。",
+          "兩者可搭配；先確認哪個路徑在主導 CO₂ 清除。",
+        ],
+      },
+      {
+        title: "Weaning ECMO",
+        points: [
+          "VV：逐步調 FiO₂、O₂ flow（blender）、轉速。",
+          "VA：主要以轉速為主；氧合設定（O₂）依中心 protocol 評估。",
+          "脫離前確認心肺可自負；有計畫的 trial off。",
+        ],
+      },
     ],
     scores: {
       formulas: [
