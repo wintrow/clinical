@@ -1,7 +1,7 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet 整理自 NIH NHLBI protocol card；ARDS 定義／介入整理自 2024 AJRCCM。ECMO／藥物為加護常用參考，院內 protocol 為準。",
+    note: "ARDSnet／ARDS 2024、SSC 2026 Executive Summary、ECMO／藥物為加護常用參考；院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
     ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
@@ -10,8 +10,67 @@ window.ICU_DATA = {
   views: [
     { id: "vent", label: "呼吸器" },
     { id: "ecmo", label: "ECMO" },
+    { id: "sepsis", label: "Sepsis" },
     { id: "drugs", label: "藥物" },
   ],
+
+  sepsis: {
+    title: "Surviving Sepsis Campaign 2026",
+    source: "Crit Care Med. 2026;54:715–724（Executive Summary）",
+    url: "https://journals.lww.com/ccmjournal/fulltext/10.1097/ccm.0000000000007089~executive-summary-surviving-sepsis-campaign-international",
+    fullUrl:
+      "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+    note: "成人 sepsis／septic shock；整理自 2026 Executive Summary 與 SCCM 重點陳述。院內 protocol 為準。",
+    pearls: [
+      { label: "緊急處置", value: "立即開始治療與復甦", hint: "Good practice" },
+      { label: "輸液（初）", value: "≥30 mL/kg crystalloid／3 h", hint: "Conditional；BMI>30 用理想／校正體重" },
+      { label: "MAP 目標", value: "65 mmHg（可 ±5）", hint: "≥65 歲可考慮 60–65" },
+      { label: "首選升壓", value: "Norepinephrine", hint: "可周邊先給，勿等中央線" },
+      { label: "抗生素", value: "休克／probable sepsis：1 h 內", hint: "Possible 無休克：3 h 內評估" },
+      { label: "篩檢", value: "勿單用 qSOFA", hint: "NEWS／MEWS／SIRS 優於單用 qSOFA" },
+    ],
+    early: [
+      "抽血培養：盡快、理想上在抗生素前（Strong）。",
+      "建議測 lactate；升高則追蹤（Conditional）。",
+      "需 ICU 者建議 6 h 內入住（Conditional）。",
+      "低灌流／休克：先 crystalloid；低血壓持續可並行升壓（unstable shock 可 case-by-case）。",
+      "復甦後階段若仍低灌流：動態指標（PLR／fluid bolus＋SV／SVV／PPV 等）優於純靜態評估。",
+      "可併用 serial lactate、CRT 作為灌流輔助。",
+    ],
+    infection: [
+      "Possible／probable／definite septic shock：立即抗生素，理想 1 h 內（Strong）。",
+      "Probable／definite sepsis 無休克：同樣理想 1 h 內（Strong）。",
+      "Possible sepsis 無休克：限時快速鑑別感染 vs 非感染；仍高度懷疑則於 3 h 內給藥（Conditional）。",
+      "感染可能性低且無休克：可暫緩抗生素並密切觀察（Conditional）。",
+      "院前：休克且預計 >60 min 才能到院評估 → 可考慮救護車上給抗生素（需先有篩檢流程）。",
+      "需 source control 者：理想診斷後 6 h 內（Conditional）。",
+      "一般不建議經驗性抗真菌；高風險（免疫抑制、長用抗生素、長住院、腹腔源）個案評估。",
+      "無厭氧風險：經驗性可不含厭氧覆蓋；有風險（腹內／婦產深部、壞死性軟組織、頭頸、CNS 膿瘍等）則建議含厭氧。",
+      "β-lactam 維持：loading 後建議延長輸注優於 bolus（Strong）。",
+      "有微生物診斷與敏感時：建議 de-escalation（Strong）。",
+    ],
+    hemo: [
+      "輸液首選 crystalloid（Strong）；初復甦建議 balanced 優於 0.9% saline（TBI 例外用 saline）。",
+      "建議 crystalloid 單獨優於常規加 albumin；大量 crystalloid 後或肝硬化可個案用 albumin；TBI 避免 albumin。",
+      "禁止 starch（Strong）；建議不用 gelatin。",
+      "NE 優於 dopamine／epinephrine／selepressin 作首選（Strong）；相對 AVP／Ang-II 為 suggest NE 首選（Conditional）。",
+      "NE 劑量上升中可加 vasopressin；NE+AVP 仍不足可加 epinephrine。",
+      "合併心功能不全：NE 或 epinephrine 皆可；持續低灌流＋心功能差可加 dobutamine 或單用 epinephrine。",
+      "血壓監測：invasive 或 noninvasive 皆可；高劑量／多種升壓、頻繁 ABG、非侵入數值不穩時建議動脈線。",
+      "急性復甦期後：建議主動排水（利尿；不足則超濾等）（Conditional）。",
+    ],
+    adjunct: [
+      "Septic shock：建議 IV corticosteroids（Conditional；證據確定性較 2021 調降）。",
+      "建議不用 IV vitamin C。",
+      "低抗藥盛行率單位、有呼吸器的 sepsis：可考慮 SDD（Conditional）。",
+    ],
+    changed2026: [
+      "新：院前 sepsis 篩檢；≥65 歲 MAP 60–65；救護車抗生素（特定情境）；厭氧覆蓋依風險；SDD；復甦後期 active fluid removal。",
+      "改：經驗性抗真菌改為原則上 suggest against（高風險 remark）；血壓監測改為 invasive／noninvasive 皆可；albumin 改為原則 crystalloid alone。",
+      "強度上調：β-lactam 延長輸注、有診斷後 de-escalation → Strong；balanced crystalloid 證據確定性上調。",
+      "強度／確定性調整：NE 相對 AVP／Ang-II 改 Conditional；類固醇證據確定性調降。",
+    ],
+  },
 
   vent: {
     goals: [

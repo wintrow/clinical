@@ -24,8 +24,15 @@
   }
 
   function renderMeta() {
-    metaEl.innerHTML = `ARDSnet card：<a href="${data.meta.ardsPdf}" target="_blank" rel="noopener">PDF</a>`;
+    metaEl.innerHTML = `ARDSnet：<a href="${data.meta.ardsPdf}" target="_blank" rel="noopener">PDF</a> · SSC 2026：<a href="${data.sepsis.url}" target="_blank" rel="noopener">Executive Summary</a>`;
     footerEl.textContent = data.meta.note;
+  }
+
+  function placeholderFor(v) {
+    if (v === "drugs") return "搜尋藥物…";
+    if (v === "ecmo") return "搜尋 VIS、IS、OI、適應…";
+    if (v === "sepsis") return "搜尋 SSC、抗生素、MAP、NE…";
+    return "搜尋 ARDS、PEEP、VT、SBT…";
   }
 
   function renderTabs() {
@@ -37,12 +44,7 @@
       btn.textContent = v.label;
       btn.addEventListener("click", () => {
         view = v.id;
-        searchEl.placeholder =
-          view === "drugs"
-            ? "搜尋藥物…"
-            : view === "ecmo"
-              ? "搜尋 VIS、IS、OI、適應…"
-              : "搜尋 ARDS、PEEP、VT、SBT…";
+        searchEl.placeholder = placeholderFor(view);
         render();
       });
       tabsEl.appendChild(btn);
@@ -52,6 +54,7 @@
   function setPanels() {
     $("panel-vent").hidden = view !== "vent";
     $("panel-ecmo").hidden = view !== "ecmo";
+    $("panel-sepsis").hidden = view !== "sepsis";
     $("panel-drugs").hidden = view !== "drugs";
   }
 
@@ -448,6 +451,49 @@
     if (chk) root.appendChild(chk);
   }
 
+  function renderSepsis() {
+    const root = $("sepsis-body");
+    root.innerHTML = "";
+    const s = data.sepsis;
+    if (!s) return;
+
+    const head = document.createElement("article");
+    head.className = "icu-card";
+    head.innerHTML = `
+      <h3>${s.title}</h3>
+      <p class="hint" style="margin-top:0.35rem">${s.source}</p>
+      <p class="hint">${s.note}</p>
+      <p class="hint">
+        <a href="${s.url}" target="_blank" rel="noopener">Executive Summary</a>
+        ·
+        <a href="${s.fullUrl}" target="_blank" rel="noopener">Full guideline（SCCM）</a>
+      </p>
+    `;
+    root.appendChild(head);
+
+    const goals = document.createElement("div");
+    goals.className = "goal-grid";
+    s.pearls.forEach((t) => {
+      if (!hit(t.label, t.value, t.hint, "sepsis", "ssc")) return;
+      const card = document.createElement("div");
+      card.className = "goal-card";
+      card.innerHTML = `<div class="goal-card__label">${t.label}</div><div class="goal-card__value">${t.value}</div><div class="goal-card__hint">${t.hint}</div>`;
+      goals.appendChild(card);
+    });
+    if (goals.children.length) root.appendChild(goals);
+
+    [
+      ["早期復甦／篩檢", s.early],
+      ["感染／抗生素", s.infection],
+      ["血流動力", s.hemo],
+      ["輔助治療", s.adjunct],
+      ["相對 2021 的重點變化", s.changed2026],
+    ].forEach(([title, items]) => {
+      const block = listBlock(title, items);
+      if (block) root.appendChild(block);
+    });
+  }
+
   function renderDrugs() {
     const root = $("drugs-body");
     root.innerHTML = "";
@@ -482,6 +528,7 @@
     setPanels();
     if (view === "vent") renderVent();
     if (view === "ecmo") renderEcmo();
+    if (view === "sepsis") renderSepsis();
     if (view === "drugs") renderDrugs();
   }
 
