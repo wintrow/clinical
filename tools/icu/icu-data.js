@@ -1,7 +1,7 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet／ARDS 全球新定義（AJRCCM 2024）、SSC 2026、ECMO／藥物為加護常用參考；院內 protocol 為準。",
+    note: "ARDSnet／ARDS 2024、血流動力參數、SSC 2026、ECMO／藥物為加護常用參考；院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
     ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
@@ -10,10 +10,78 @@ window.ICU_DATA = {
 
   views: [
     { id: "vent", label: "呼吸器" },
+    { id: "hemo", label: "血流動力" },
     { id: "ecmo", label: "ECMO" },
     { id: "sepsis", label: "Sepsis" },
     { id: "drugs", label: "藥物" },
   ],
+
+  hemo: {
+    title: "血流動力參數",
+    source: "北榮加護常用參考表（簡報整理）",
+    note: "公式與參考區間供床邊快速查；SVR 實務常用 80×(MAP−CVP)/CO（dyn·s·cm⁻⁵）。院內監測設備與單位為準。",
+    params: [
+      {
+        name: "Cardiac output（CO）",
+        formula: "SV × HR",
+        ref: "4–8 L/min",
+      },
+      {
+        name: "Cardiac index（CI）",
+        formula: "CO / BSA",
+        ref: "2.5–4.2 L/min/m²",
+      },
+      {
+        name: "Stroke volume（SV）",
+        formula: "EDV − ESV",
+        ref: "50–100 mL",
+      },
+      {
+        name: "Stroke volume variation（SVV）",
+        formula: "SVV (%) = (SVmax − SVmin) / SVmean",
+        ref: "< 10–15%",
+      },
+      {
+        name: "Systemic vascular resistance（SVR）",
+        formula: "SVR = 80 × (MAP − CVP) / CO",
+        ref: "900–1440 dyn·s·cm⁻⁵",
+      },
+      {
+        name: "Systemic vascular resistance index（SVRI）",
+        formula: "SVRI = SVR × BSA，或 80 × (MAP − CVP) / CI",
+        ref: "1900–2400 dyn·s·m²/cm⁵",
+      },
+      {
+        name: "Extravascular lung water index（EVLWI）",
+        formula: "ITBV = (1.25 × GEDV) − 28.4 mL（相關衍生；EVLWI 依設備）",
+        ref: "約 7 mL/kg；不宜超過 10 mL/kg",
+      },
+      {
+        name: "Pulmonary vascular resistance（PVR）",
+        formula: "PVR = 80 × (MPAP − PCWP) / CO（或 LAP 代替 PCWP）",
+        ref: "37–250 dyn·s·cm⁻⁵",
+      },
+      {
+        name: "Pulmonary vascular resistance index（PVRI）",
+        formula: "PVR × BSA",
+        ref: "約 0.25–1.6 mmHg·min/L（單位依報告系統）",
+      },
+      {
+        name: "Venous oxygen saturation（SvO₂）",
+        formula: "PAC 採血（混合靜脈）",
+        ref: "60–80%；下降表示組織氧攝取比例升高",
+      },
+      {
+        name: "Central venous oxygen saturation（ScvO₂）",
+        formula: "中央靜脈血氧飽和度",
+        ref: "70–80%；正常氧攝取約 25–30% → ScvO₂ 常 >65%",
+        notes: [
+          "<65%：組織氧合可能不足",
+          ">80%：高 PaO₂；或考慮 cytotoxic dysoxia（氰化物、粒線體病、嚴重 sepsis）、微循環分流（嚴重 sepsis、肝衰竭、甲亢）、左到右分流",
+        ],
+      },
+    ],
+  },
 
   sepsis: {
     title: "Surviving Sepsis Campaign 2026",

@@ -32,6 +32,7 @@
     if (v === "drugs") return "搜尋藥物…";
     if (v === "ecmo") return "搜尋 VIS、IS、OI、適應…";
     if (v === "sepsis") return "搜尋 SSC、抗生素、MAP、NE…";
+    if (v === "hemo") return "搜尋 CO、CI、SVR、ScvO₂…";
     return "搜尋 ARDS、PEEP、VT、SBT…";
   }
 
@@ -53,6 +54,7 @@
 
   function setPanels() {
     $("panel-vent").hidden = view !== "vent";
+    $("panel-hemo").hidden = view !== "hemo";
     $("panel-ecmo").hidden = view !== "ecmo";
     $("panel-sepsis").hidden = view !== "sepsis";
     $("panel-drugs").hidden = view !== "drugs";
@@ -488,6 +490,120 @@
     if (chk) root.appendChild(chk);
   }
 
+  function renderHemoCalc() {
+    const ht = parseFloat($("hemo-ht")?.value);
+    const wt = parseFloat($("hemo-wt")?.value);
+    const hr = parseFloat($("hemo-hr")?.value);
+    const sv = parseFloat($("hemo-sv")?.value);
+    const coIn = parseFloat($("hemo-co")?.value);
+    const map = parseFloat($("hemo-map")?.value);
+    const cvp = parseFloat($("hemo-cvp")?.value);
+    const mpap = parseFloat($("hemo-mpap")?.value);
+    const pcwp = parseFloat($("hemo-pcwp")?.value);
+    const out = $("hemo-calc-out");
+    if (!out) return;
+
+    let bsa = null;
+    if (ht > 0 && wt > 0) {
+      bsa = Math.sqrt((ht * wt) / 3600);
+    }
+
+    let co = Number.isFinite(coIn) && coIn > 0 ? coIn : null;
+    if (!co && Number.isFinite(sv) && Number.isFinite(hr) && sv > 0 && hr > 0) {
+      co = (sv * hr) / 1000;
+    }
+
+    if (!co) {
+      out.innerHTML = `<p class="hint">輸入 CO，或 SV＋HR；可再填身高體重算 BSA／CI／SVRI。</p>`;
+      return;
+    }
+
+    const cells = [];
+    cells.push(`<div><span>CO</span><strong>${co.toFixed(2)} L/min</strong></div>`);
+
+    if (bsa) {
+      const ci = co / bsa;
+      cells.push(`<div><span>BSA</span><strong>${bsa.toFixed(2)} m²</strong></div>`);
+      cells.push(`<div><span>CI</span><strong>${ci.toFixed(2)} L/min/m²</strong></div>`);
+      if (Number.isFinite(map) && Number.isFinite(cvp)) {
+        const svri = (80 * (map - cvp)) / ci;
+        cells.push(`<div><span>SVRI</span><strong>${svri.toFixed(0)}</strong></div>`);
+      }
+    }
+
+    if (Number.isFinite(map) && Number.isFinite(cvp)) {
+      const svr = (80 * (map - cvp)) / co;
+      cells.push(`<div><span>SVR</span><strong>${svr.toFixed(0)} dyn</strong></div>`);
+    }
+
+    if (Number.isFinite(mpap) && Number.isFinite(pcwp)) {
+      const pvr = (80 * (mpap - pcwp)) / co;
+      cells.push(`<div><span>PVR</span><strong>${pvr.toFixed(0)} dyn</strong></div>`);
+      if (bsa) {
+        cells.push(`<div><span>PVRI</span><strong>${(pvr * bsa).toFixed(0)}</strong></div>`);
+      }
+    }
+
+    out.innerHTML = `<div class="pbw-grid">${cells.join("")}</div>`;
+  }
+
+  function renderHemo() {
+    const root = $("hemo-body");
+    root.innerHTML = "";
+    const h = data.hemo;
+    if (!h) return;
+
+    const head = document.createElement("article");
+    head.className = "icu-card";
+    head.innerHTML = `
+      <h3>${h.title}</h3>
+      <p class="hint" style="margin-top:0.35rem">${h.source}</p>
+      <p class="hint">${h.note}</p>
+    `;
+    root.appendChild(head);
+
+    const calc = document.createElement("section");
+    calc.className = "icu-card";
+    calc.innerHTML = `
+      <h3>快速計算</h3>
+      <div class="vis-form">
+        <label>身高 <span><input id="hemo-ht" data-hemo type="number" inputmode="decimal" min="100" step="0.1" placeholder="170" /> cm</span></label>
+        <label>體重 <span><input id="hemo-wt" data-hemo type="number" inputmode="decimal" min="1" step="0.1" placeholder="70" /> kg</span></label>
+        <label>HR <span><input id="hemo-hr" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="90" /></span></label>
+        <label>SV <span><input id="hemo-sv" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="70" /> mL</span></label>
+        <label>CO <span><input id="hemo-co" data-hemo type="number" inputmode="decimal" min="0" step="0.1" placeholder="或直接填" /> L/min</span></label>
+        <label>MAP <span><input id="hemo-map" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="75" /> mmHg</span></label>
+        <label>CVP <span><input id="hemo-cvp" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="8" /> mmHg</span></label>
+        <label>MPAP <span><input id="hemo-mpap" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="25" /> mmHg</span></label>
+        <label>PCWP <span><input id="hemo-pcwp" data-hemo type="number" inputmode="decimal" min="0" step="1" placeholder="12" /> mmHg</span></label>
+      </div>
+      <div id="hemo-calc-out"></div>
+    `;
+    root.appendChild(calc);
+    calc.querySelectorAll("[data-hemo]").forEach((el) => {
+      el.addEventListener("input", renderHemoCalc);
+    });
+    renderHemoCalc();
+
+    const list = document.createElement("div");
+    list.className = "hemo-list";
+    h.params.forEach((p) => {
+      if (!hit(p.name, p.formula, p.ref, ...(p.notes || []))) return;
+      const card = document.createElement("article");
+      card.className = "hemo-card";
+      const notes = (p.notes || []).map((n) => `<li>${n}</li>`).join("");
+      card.innerHTML = `
+        <h4>${p.name}</h4>
+        <div class="hemo-card__formula">${p.formula}</div>
+        <div class="hemo-card__ref">${p.ref}</div>
+        ${notes ? `<ul>${notes}</ul>` : ""}
+      `;
+      list.appendChild(card);
+    });
+    if (list.children.length) root.appendChild(list);
+    else root.insertAdjacentHTML("beforeend", `<p class="empty-hint">沒有符合的參數。</p>`);
+  }
+
   function renderSepsis() {
     const root = $("sepsis-body");
     root.innerHTML = "";
@@ -564,6 +680,7 @@
     renderTabs();
     setPanels();
     if (view === "vent") renderVent();
+    if (view === "hemo") renderHemo();
     if (view === "ecmo") renderEcmo();
     if (view === "sepsis") renderSepsis();
     if (view === "drugs") renderDrugs();

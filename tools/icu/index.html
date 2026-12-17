@@ -11,7 +11,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../../styles.css" />
-    <link rel="stylesheet" href="icu.css?v=20260317e" />
+    <link rel="stylesheet" href="icu.css?v=20260317f" />
   </head>
   <body class="tool-page">
     <div class="atmosphere" aria-hidden="true">
@@ -37,7 +37,7 @@
       <header class="icu__intro">
         <h1>加護常用設定</h1>
         <p class="icu__lead">
-          ARDSnet、ARDS 介入、ECMO（IS／VIS）、Surviving Sepsis 2026 與常用輸注劑量。
+          ARDSnet、血流動力參數、ECMO（IS／VIS）、Surviving Sepsis 2026 與常用輸注劑量。
         </p>
         <p class="icu__meta" id="icu-meta"></p>
       </header>
@@ -52,6 +52,10 @@
 
       <section class="panel-block" id="panel-vent" aria-label="呼吸器">
         <div id="vent-body"></div>
+      </section>
+
+      <section class="panel-block" id="panel-hemo" hidden aria-label="血流動力">
+        <div id="hemo-body"></div>
       </section>
 
       <section class="panel-block" id="panel-ecmo" hidden aria-label="ECMO">
@@ -71,7 +75,7 @@
       <p id="icu-footer">僅供臨床參考。</p>
     </footer>
 
-    <script src="icu-data.js?v=20260317e"></script>
-    <script src="icu.js?v=20260317e"></script>
+    <script src="icu-data.js?v=20260317f"></script>
+    <script src="icu.js?v=20260317f"></script>
   </body>
 </html>
