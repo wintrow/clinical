@@ -567,6 +567,174 @@ const SCORES = [
     },
   },
   {
+    id: "qsofa",
+    name: "qSOFA",
+    nameZh: "quick SOFA",
+    category: "加護",
+    blurb: "床邊快速篩檢：懷疑感染且 ≥2 分，較可能預後差（Sepsis-3）。",
+    fields: [
+      {
+        key: "rr",
+        label: "Respiratory rate ≥22 /min",
+        type: "choice",
+        options: [opt(0, "否", ""), opt(1, "是", "≥22")],
+      },
+      {
+        key: "mental",
+        label: "Altered mentation",
+        type: "choice",
+        options: [opt(0, "否", "意識清楚"), opt(1, "是", "GCS <15 或意識改變")],
+      },
+      {
+        key: "sbp",
+        label: "SBP ≤100 mmHg",
+        type: "choice",
+        options: [opt(0, "否", ""), opt(1, "是", "≤100")],
+      },
+    ],
+    compute(v) {
+      for (const k of ["rr", "mental", "sbp"]) {
+        if (pick(v, k) == null || pick(v, k) === "") return null;
+      }
+      const total = num(v.rr) + num(v.mental) + num(v.sbp);
+      return {
+        score: String(total),
+        detail: total >= 2 ? "≥2：建議進一步評估器官功能不全／感染處置" : "<2：篩檢陰性（仍須臨床判斷）",
+        note: "加護病房內完整 SOFA 預測力通常優於 qSOFA。",
+      };
+    },
+  },
+  {
+    id: "sofa",
+    name: "SOFA",
+    nameZh: "Sequential Organ Failure Assessment",
+    category: "加護",
+    blurb: "六大系統 0–4 分，總分 0–24；Sepsis-3：感染＋SOFA 上升 ≥2。",
+    fields: [
+      { key: "pf", label: "PaO₂/FiO₂ (mmHg)", type: "number", step: 1, hint: "例如 250" },
+      {
+        key: "respSupport",
+        label: "Respiratory support",
+        type: "choice",
+        options: [
+          opt("no", "無", "未用呼吸器／HFNO 等支持（依原定義：機械通氣）"),
+          opt("yes", "有", "有呼吸支持 → 才可能拿到呼吸 3–4 分"),
+        ],
+      },
+      { key: "plt", label: "Platelets (×10³/µL)", type: "number", step: 1 },
+      { key: "bili", label: "Bilirubin (mg/dL)", type: "number", step: 0.1 },
+      {
+        key: "cv",
+        label: "Cardiovascular",
+        type: "choice",
+        options: [
+          opt(0, "0", "MAP ≥70，未用升壓／強心"),
+          opt(1, "1", "MAP <70"),
+          opt(2, "2", "Dopamine ≤5 或 dobutamine（任一劑量）"),
+          opt(3, "3", "Dopamine >5–15 或 Epi／NE ≤0.1"),
+          opt(4, "4", "Dopamine >15 或 Epi／NE >0.1"),
+        ],
+      },
+      { key: "gcs", label: "GCS", type: "number", min: 3, max: 15, step: 1 },
+      { key: "cr", label: "Creatinine (mg/dL)", type: "number", step: 0.1 },
+      {
+        key: "uo",
+        label: "Urine output",
+        type: "choice",
+        options: [
+          opt("ok", "≥500 mL/day", "不另加分"),
+          opt("low", "<500 mL/day", "腎 3 分門檻"),
+          opt("anuria", "<200 mL/day", "腎 4 分門檻"),
+        ],
+      },
+    ],
+    compute(v) {
+      const need = ["pf", "respSupport", "plt", "bili", "cv", "gcs", "cr", "uo"];
+      for (const k of need) if (pick(v, k) == null || pick(v, k) === "") return null;
+
+      const resp = sofaResp(num(v.pf), v.respSupport === "yes");
+      const coag = sofaPlt(num(v.plt));
+      const liver = sofaBili(num(v.bili));
+      const cv = num(v.cv);
+      const cns = sofaGcs(num(v.gcs));
+      const renal = sofaRenal(num(v.cr), v.uo);
+      const total = resp + coag + liver + cv + cns + renal;
+
+      return {
+        score: String(total),
+        detail: `R${resp} C${coag} L${liver} CV${cv} CNS${cns} K${renal}`,
+        note: "懷疑感染且相對基線 ΔSOFA ≥2 → sepsis；升壓下仍 lactate >2 → septic shock（另見該項）。",
+      };
+    },
+  },
+  {
+    id: "delta-sofa",
+    name: "ΔSOFA",
+    nameZh: "SOFA 變化量",
+    category: "加護",
+    blurb: "Sepsis-3：感染＋急性 SOFA 上升 ≥2 定義 sepsis。",
+    fields: [
+      {
+        key: "base",
+        label: "Baseline SOFA",
+        type: "number",
+        min: 0,
+        max: 24,
+        step: 1,
+        hint: "感染前已知器官功能；未知則視為 0",
+      },
+      { key: "current", label: "Current SOFA", type: "number", min: 0, max: 24, step: 1 },
+    ],
+    compute(v) {
+      if (pick(v, "base") === "" || pick(v, "base") == null) return null;
+      if (pick(v, "current") === "" || pick(v, "current") == null) return null;
+      const base = num(v.base);
+      const current = num(v.current);
+      const d = current - base;
+      return {
+        score: String(d),
+        detail: `${current} − ${base} = ${d}`,
+        note: d >= 2 ? "ΔSOFA ≥2：符合 Sepsis-3 器官功能不全閾值（需有感染）。" : "ΔSOFA <2。",
+      };
+    },
+  },
+  {
+    id: "septic-shock",
+    name: "Septic shock",
+    nameZh: "Sepsis-3 敗血性休克",
+    category: "加護",
+    blurb: "Sepsis ＋ 升壓維持 MAP≥65 ＋ lactate >2 mmol/L。",
+    fields: [
+      {
+        key: "sepsis",
+        label: "Sepsis（感染＋ΔSOFA≥2）",
+        type: "choice",
+        options: [opt("no", "否", ""), opt("yes", "是", "")],
+      },
+      {
+        key: "vaso",
+        label: "需升壓劑維持 MAP ≥65",
+        type: "choice",
+        options: [opt("no", "否", ""), opt("yes", "是", "適當補液後")],
+      },
+      { key: "lactate", label: "Lactate (mmol/L)", type: "number", step: 0.1 },
+    ],
+    compute(v) {
+      if (pick(v, "sepsis") == null || pick(v, "sepsis") === "") return null;
+      if (pick(v, "vaso") == null || pick(v, "vaso") === "") return null;
+      if (pick(v, "lactate") == null || pick(v, "lactate") === "") return null;
+      const lac = num(v.lactate);
+      const ok = v.sepsis === "yes" && v.vaso === "yes" && lac > 2;
+      return {
+        score: ok ? "符合" : "不符合",
+        detail: `Lactate ${lac} mmol/L`,
+        note: ok
+          ? "Sepsis-3 septic shock 臨床標準。"
+          : "需同時：sepsis、升壓維持 MAP≥65、lactate >2。",
+      };
+    },
+  },
+  {
     id: "apache2",
     name: "APACHE II",
     nameZh: "急性生理與慢性健康評估",
@@ -834,6 +1002,51 @@ const SCORES = [
     },
   },
 ];
+
+/* ---- SOFA helpers ---- */
+function sofaResp(pf, support) {
+  if (pf >= 400) return 0;
+  if (pf >= 300) return 1;
+  if (pf >= 200) return 2;
+  if (!support) return 2;
+  if (pf >= 100) return 3;
+  return 4;
+}
+
+function sofaPlt(plt) {
+  if (plt >= 150) return 0;
+  if (plt >= 100) return 1;
+  if (plt >= 50) return 2;
+  if (plt >= 20) return 3;
+  return 4;
+}
+
+function sofaBili(bili) {
+  if (bili < 1.2) return 0;
+  if (bili < 2.0) return 1;
+  if (bili < 6.0) return 2;
+  if (bili <= 11.9) return 3;
+  return 4;
+}
+
+function sofaGcs(gcs) {
+  if (gcs >= 15) return 0;
+  if (gcs >= 13) return 1;
+  if (gcs >= 10) return 2;
+  if (gcs >= 6) return 3;
+  return 4;
+}
+
+function sofaRenal(cr, uo) {
+  let s = 0;
+  if (cr >= 5.0) s = 4;
+  else if (cr >= 3.5) s = 3;
+  else if (cr >= 2.0) s = 2;
+  else if (cr >= 1.2) s = 1;
+  if (uo === "anuria") s = Math.max(s, 4);
+  else if (uo === "low") s = Math.max(s, 3);
+  return s;
+}
 
 /* ---- APACHE II helpers ---- */
 function bandScore(value, rules) {
