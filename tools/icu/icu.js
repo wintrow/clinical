@@ -42,7 +42,7 @@
             ? "搜尋藥物…"
             : view === "ecmo"
               ? "搜尋 VIS、IS、OI、適應…"
-              : "搜尋 PEEP、VT、SBT…";
+              : "搜尋 ARDS、PEEP、VT、SBT…";
         render();
       });
       tabsEl.appendChild(btn);
@@ -115,6 +115,71 @@
     return el;
   }
 
+  function renderArdsRatio() {
+    const fio2pct = parseFloat($("ards-fio2")?.value);
+    const pao2 = parseFloat($("ards-pao2")?.value);
+    const spo2 = parseFloat($("ards-spo2")?.value);
+    const out = $("ards-ratio-out");
+    if (!out) return;
+
+    if (!(fio2pct > 0)) {
+      out.innerHTML = `<p class="hint">輸入 FiO₂（%）後計算 P/F 或 S/F。</p>`;
+      return;
+    }
+    const fio2 = fio2pct > 1 ? fio2pct / 100 : fio2pct;
+    const bits = [];
+
+    if (pao2 > 0) {
+      const pf = pao2 / fio2;
+      let sev = "未達 intubated ARDS 氧合切點（P/F>300）";
+      let cls = "vis-flag--low";
+      if (pf <= 100) {
+        sev = "Severe（P/F ≤100）";
+        cls = "vis-flag--high";
+      } else if (pf <= 200) {
+        sev = "Moderate（100 < P/F ≤200）";
+        cls = "vis-flag--mid";
+      } else if (pf <= 300) {
+        sev = "Mild（200 < P/F ≤300）";
+        cls = "vis-flag--mid";
+      }
+      bits.push(`
+        <div><span>P/F</span><strong>${pf.toFixed(0)}</strong></div>
+        <div class="vis-flag ${cls}" style="grid-column:1/-1">${sev}</div>
+      `);
+    }
+
+    if (spo2 > 0) {
+      if (spo2 > 97) {
+        bits.push(`<div class="vis-flag vis-flag--mid" style="grid-column:1/-1">SpO₂ >97%：S/F 不宜用於分級</div>`);
+      } else {
+        const sf = spo2 / fio2;
+        let sev = "未達 intubated ARDS 氧合切點（S/F>315）";
+        let cls = "vis-flag--low";
+        if (sf <= 148) {
+          sev = "Severe（S/F ≤148）";
+          cls = "vis-flag--high";
+        } else if (sf <= 235) {
+          sev = "Moderate（148 < S/F ≤235）";
+          cls = "vis-flag--mid";
+        } else if (sf <= 315) {
+          sev = "Mild（235 < S/F ≤315）";
+          cls = "vis-flag--mid";
+        }
+        bits.push(`
+          <div><span>S/F</span><strong>${sf.toFixed(0)}</strong></div>
+          <div class="vis-flag ${cls}" style="grid-column:1/-1">${sev}</div>
+        `);
+      }
+    }
+
+    if (!bits.length) {
+      out.innerHTML = `<p class="hint">再填 PaO₂ 與／或 SpO₂。</p>`;
+      return;
+    }
+    out.innerHTML = `<div class="pbw-grid">${bits.join("")}</div>`;
+  }
+
   function renderVent() {
     const root = $("vent-body");
     root.innerHTML = "";
@@ -129,6 +194,41 @@
       goals.appendChild(card);
     });
     root.appendChild(goals);
+
+    const showArds =
+      !query ||
+      hit("ards", "definition", "定義", "p/f", "s/f", "pao2", "spo2", "mild", "moderate", "severe", "hfno", "nonintubated");
+
+    if (showArds && data.vent.ardsDef) {
+      const def = data.vent.ardsDef;
+      const ardsCard = document.createElement("section");
+      ardsCard.className = "icu-card";
+      ardsCard.innerHTML = `
+        <h3>ARDS 定義（氧合標準）</h3>
+        <p class="hint" style="margin-top:0.35rem">${def.source} · ${data.meta.ardsDefRef}</p>
+        <p class="hint">${def.note}</p>
+        <div class="ards-cats"></div>
+        <div class="vis-form" style="margin-top:0.85rem">
+          <label>FiO₂ <span><input id="ards-fio2" type="number" inputmode="decimal" min="21" max="100" step="1" placeholder="50" /> %</span></label>
+          <label>PaO₂ <span><input id="ards-pao2" type="number" inputmode="decimal" min="0" step="1" placeholder="80" /> mmHg</span></label>
+          <label>SpO₂ <span><input id="ards-spo2" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="94" /> %</span></label>
+        </div>
+        <div id="ards-ratio-out"></div>
+      `;
+      const cats = ardsCard.querySelector(".ards-cats");
+      def.categories.forEach((c) => {
+        if (query && !hit(c.name, ...(c.points || []))) return;
+        const block = document.createElement("div");
+        block.className = "ards-cat";
+        block.innerHTML = `<h4>${c.name}</h4><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+        cats.appendChild(block);
+      });
+      root.appendChild(ardsCard);
+      ["ards-fio2", "ards-pao2", "ards-spo2"].forEach((id) => {
+        ardsCard.querySelector("#" + id)?.addEventListener("input", renderArdsRatio);
+      });
+      renderArdsRatio();
+    }
 
     const calc = document.createElement("section");
     calc.className = "icu-card pbw-card";
@@ -152,7 +252,7 @@
     root.appendChild(peepWrap);
 
     [
-      ["納入條件", data.vent.inclusion],
+      ["ARDSnet 納入條件", data.vent.inclusion],
       ["設定步驟", data.vent.setup],
       ["平台壓", data.vent.pplat],
       ["pH 調整", data.vent.ph],

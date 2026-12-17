@@ -1,9 +1,10 @@
 window.ICU_DATA = {
   meta: {
     title: "加護常用設定",
-    note: "ARDSnet 整理自 NIH NHLBI ARDS Network protocol card；ECMO／藥物為加護常用參考範圍，院內 protocol 為準。",
+    note: "ARDSnet 整理自 NIH NHLBI protocol card；ARDS 定義氧合標準整理自 2024 更新（Am J Respir Crit Care Med）。ECMO／藥物為加護常用參考，院內 protocol 為準。",
     ardsPdf:
       "https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf",
+    ardsDefRef: "Am J Respir Crit Care Med. 2024;209(1):37–47",
   },
 
   views: [
@@ -21,8 +22,46 @@ window.ICU_DATA = {
       { label: "VT 目標", value: "6 mL/kg PBW（初 8→降到 6）" },
       { label: "I:E", value: "吸氣時間 < 呼氣時間" },
     ],
+    ardsDef: {
+      source: "Oxygenation criteria for ARDS（2024 更新）",
+      note: "S/F 僅在 SpO₂ ≤97% 時使用。完整診斷尚需急性時程、雙側浸潤、非心因／液體過負荷為主等條件。",
+      categories: [
+        {
+          name: "Nonintubated ARDS",
+          points: [
+            "P/F ≤300 或 S/F ≤315（SpO₂≤97%）",
+            "需 HFNO ≥30 L/min，或 NIV／CPAP 終末呼氣壓 ≥5 cmH₂O",
+          ],
+        },
+        {
+          name: "Intubated — Mild",
+          points: [
+            "200 < P/F ≤300，或 235 < S/F ≤315（SpO₂≤97%）",
+          ],
+        },
+        {
+          name: "Intubated — Moderate",
+          points: [
+            "100 < P/F ≤200，或 148 < S/F ≤235（SpO₂≤97%）",
+          ],
+        },
+        {
+          name: "Intubated — Severe",
+          points: [
+            "P/F ≤100，或 S/F ≤148（SpO₂≤97%）",
+          ],
+        },
+        {
+          name: "Resource-limited settings",
+          points: [
+            "S/F ≤315（SpO₂≤97%）即可作為氧合標準",
+            "此情境診斷不要求 PEEP 或最低氧流量",
+          ],
+        },
+      ],
+    },
     inclusion: [
-      "急性發作",
+      "（ARDSnet 研究納入，非完整 2024 定義）急性發作",
       "PaO₂/FiO₂ ≤ 300（依海拔校正）",
       "雙側浸潤（斑塊／瀰漫／均質）符合肺水腫",
       "無左心房高壓臨床證據",
