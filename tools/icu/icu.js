@@ -32,7 +32,7 @@
     if (v === "drugs") return "搜尋藥物…";
     if (v === "ecmo") return "搜尋 ELSO、VV、ECPR、weaning…";
     if (v === "sepsis") return "搜尋 SSC、抗生素、MAP、NE…";
-    if (v === "hemo") return "搜尋 CO、CI、SVR、ScvO₂…";
+    if (v === "hemo") return "搜尋 PiCCO、Swan-Ganz、PAWP、SVR…";
     return "搜尋 ARDS、PEEP、VT、SBT…";
   }
 
@@ -647,23 +647,52 @@
     });
     renderHemoCalc();
 
-    const list = document.createElement("div");
-    list.className = "hemo-list";
-    h.params.forEach((p) => {
-      if (!hit(p.name, p.formula, p.ref, ...(p.notes || []))) return;
-      const card = document.createElement("article");
-      card.className = "hemo-card";
-      const notes = (p.notes || []).map((n) => `<li>${n}</li>`).join("");
-      card.innerHTML = `
-        <h4>${p.name}</h4>
-        <div class="hemo-card__formula">${p.formula}</div>
-        <div class="hemo-card__ref">${p.ref}</div>
-        ${notes ? `<ul>${notes}</ul>` : ""}
-      `;
-      list.appendChild(card);
-    });
-    if (list.children.length) root.appendChild(list);
-    else root.insertAdjacentHTML("beforeend", `<p class="empty-hint">沒有符合的參數。</p>`);
+    function appendHemoGroup(title, params, extraKeys = []) {
+      const matched = (params || []).filter((p) =>
+        hit(title, p.name, p.formula, p.ref, ...(p.notes || []), ...extraKeys)
+      );
+      if (!matched.length) return 0;
+      const head = document.createElement("h3");
+      head.className = "hemo-group-title";
+      head.textContent = title;
+      root.appendChild(head);
+      const list = document.createElement("div");
+      list.className = "hemo-list";
+      matched.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "hemo-card";
+        const notes = (p.notes || []).map((n) => `<li>${n}</li>`).join("");
+        card.innerHTML = `
+          <h4>${p.name}</h4>
+          <div class="hemo-card__formula">${p.formula}</div>
+          <div class="hemo-card__ref">${p.ref}</div>
+          ${notes ? `<ul>${notes}</ul>` : ""}
+        `;
+        list.appendChild(card);
+      });
+      root.appendChild(list);
+      return matched.length;
+    }
+
+    let shown = 0;
+    shown += appendHemoGroup("PiCCO／通用參數", h.params, ["picco", "gedv", "evlw", "svv"]);
+    if (h.swanGanz) {
+      shown += appendHemoGroup(h.swanGanz.title, h.swanGanz.params, [
+        "swan",
+        "ganz",
+        "pac",
+        "pawp",
+        "pcwp",
+        "wedge",
+      ]);
+      if (!query && h.swanGanz.note) {
+        const note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = h.swanGanz.note;
+        root.appendChild(note);
+      }
+    }
+    if (!shown) root.insertAdjacentHTML("beforeend", `<p class="empty-hint">沒有符合的參數。</p>`);
   }
 
   function renderSepsis() {

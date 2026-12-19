@@ -438,6 +438,14 @@
   background: transparent !important;
 }
 
+.hemo-group-title {
+  margin: 0.85rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--accent-deep);
+}
+
 .hemo-list {
   display: grid;
   gap: 0.5rem;

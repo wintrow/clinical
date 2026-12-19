@@ -18,7 +18,7 @@ window.ICU_DATA = {
 
   hemo: {
     title: "血流動力參數",
-    source: "北榮加護常用參考表（簡報整理）",
+    source: "PiCCO／通用參數：北榮加護常用參考表；Swan-Ganz：簡報整理",
     note: "公式與參考區間供床邊快速查；SVR 實務常用 80×(MAP−CVP)/CO（dyn·s·cm⁻⁵）。院內監測設備與單位為準。",
     params: [
       {
@@ -81,6 +81,44 @@ window.ICU_DATA = {
         ],
       },
     ],
+    swanGanz: {
+      title: "Swan-Ganz（肺動脈導管）",
+      note: "壓力波形與參考區間；PAWP／PCWP 於呼氣末測量。院內設備與判讀為準。",
+      params: [
+        {
+          name: "RA Pressure（右房壓）",
+          formula: "約等同 CVP；波形：A、V wave，x、y descent",
+          ref: "0–8 mmHg",
+          notes: [
+            "Cannon A wave：房室分離（AV dissociation）",
+            "Prominent V wave：三尖瓣逆流（TR）",
+            "Rapid x and y descent：狹窄性心包炎（constrictive pericarditis）",
+          ],
+        },
+        {
+          name: "RV Pressure（右室壓）",
+          formula: "收縮／舒張壓",
+          ref: "15–25／0–8 mmHg",
+          notes: ["RV–PA pressure gradient：肺動脈瓣狹窄（PS）或 RVOT 阻塞"],
+        },
+        {
+          name: "PA Pressure（肺動脈壓）",
+          formula: "收縮／舒張壓；收縮峰後有 dicrotic notch",
+          ref: "15–25／5–13 mmHg",
+          notes: ["PADP 通常比 PCWP 高 1–3 mmHg"],
+        },
+        {
+          name: "PAWP／PCWP／Ppao（肺動脈楔壓）",
+          formula: "反映 LA pressure、LVEDP、LV preload；波形：A、V wave，x、y descent",
+          ref: "2–12 mmHg；通常比 mean PAP 低 2–7 mmHg",
+          notes: [
+            "於 end-expiration 測量",
+            ">23 mmHg：液體易進入肺泡",
+            "<18 mmHg：肺水腫較不可能",
+          ],
+        },
+      ],
+    },
   },
 
   sepsis: {
