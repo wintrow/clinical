@@ -567,6 +567,59 @@ const SCORES = [
     },
   },
   {
+    id: "rass",
+    name: "RASS",
+    nameZh: "Richmond 躁動鎮靜量表",
+    category: "加護",
+    blurb: "ICU 躁動／鎮靜分級（+4～−5）。先觀察，再叫名字，再肩搖／胸骨摩擦。",
+    fields: [
+      {
+        key: "grade",
+        label: "RASS",
+        type: "choice",
+        options: [
+          opt(4, "+4 Combative", "明顯好鬥／暴力；對醫護有立即危險"),
+          opt(3, "+3 Very agitated", "拉扯或拔管路；對醫護有攻擊行為"),
+          opt(2, "+2 Agitated", "頻繁無目的動作，或與呼吸器不同步"),
+          opt(1, "+1 Restless", "焦慮不安，動作不具攻擊性或劇烈"),
+          opt(0, "0 Alert and calm", "清醒且平靜"),
+          opt(-1, "−1 Drowsy", "未完全清醒；對聲音睜眼並維持眼神接觸 >10 秒"),
+          opt(-2, "−2 Light sedation", "對聲音短暫清醒（眼神接觸 <10 秒）"),
+          opt(-3, "−3 Moderate sedation", "對聲音有動作，但無眼神接觸"),
+          opt(-4, "−4 Deep sedation", "對聲音無反應；身體刺激才有動作"),
+          opt(-5, "−5 Unarousable", "對聲音與身體刺激皆無反應"),
+        ],
+      },
+    ],
+    compute(v) {
+      const g = num(pick(v, "grade"));
+      if (g == null) return null;
+      const label = g > 0 ? `+${g}` : String(g);
+      let band = "清醒平靜";
+      if (g >= 1) band = "躁動";
+      else if (g === -1 || g === -2) band = "輕度鎮靜";
+      else if (g === -3) band = "中度鎮靜";
+      else if (g <= -4) band = "深度鎮靜／無法喚醒";
+      const terms = {
+        4: "Combative",
+        3: "Very agitated",
+        2: "Agitated",
+        1: "Restless",
+        0: "Alert and calm",
+        [-1]: "Drowsy",
+        [-2]: "Light sedation",
+        [-3]: "Moderate sedation",
+        [-4]: "Deep sedation",
+        [-5]: "Unarousable",
+      };
+      return {
+        score: `RASS ${label}`,
+        detail: `${terms[g]} · ${band}`,
+        note: "評估順序：觀察 → 大聲叫名並請睜眼看人 → 無反應則搖肩，再胸骨摩擦。多數通氣病人常以 0～−2 為輕度鎮靜目標（依院內／PADIS）。",
+      };
+    },
+  },
+  {
     id: "qsofa",
     name: "qSOFA",
     nameZh: "quick SOFA",

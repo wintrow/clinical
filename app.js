@@ -12,7 +12,7 @@ const TOOLS = [
   {
     id: "scores",
     name: "臨床分數",
-    description: "GCS、ICH、H&H、ISS、APACHE、mRS、GOS 等常用量表。",
+    description: "GCS、RASS、ICH、H&H、ISS、APACHE、mRS、GOS 等常用量表。",
     href: "tools/scores/index.html",
   },
   {
